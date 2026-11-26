@@ -148,7 +148,7 @@ async function proxyRawImage(path, env) {
 }
 
 /* ── Server-side OG metadata ── */
-const C2PA_API = "https://c2pa-viewer.fly.dev";
+const C2PA_API = "https://library.thecontrarian.in";
 
 // Fetch with a hard timeout — returns null on timeout instead of blocking
 function fetchWithTimeout(url, timeoutMs = 10000) {
@@ -793,7 +793,7 @@ function lightboxHtml(imgPublicUrl, altText, og = {}) {
   </main>
 
   <script>
-    const C2PA_API = 'https://c2pa.thecontrarian.in';
+    const C2PA_API = '';
 
     /* ── DOM refs ── */
     const $ = (id) => document.getElementById(id);
@@ -1386,11 +1386,119 @@ function lightboxHtml(imgPublicUrl, altText, og = {}) {
 </html>`;
 }
 
+
+/* ── Verification proxy: replaces the retired FastAPI endpoints ──────────
+   The shell (and the OG fetcher) call /api/c2pa_mini, /api/exif_metadata,
+   /api/c2pa_metadata on this same origin. One upstream POST /v1/verify per
+   image serves all three; originals are immutable, so responses are cached
+   in the Cache API for 30 days — repeat views cost zero quota. */
+const VERIFY_API = "https://api.c2pa.thecontrarian.in/v1/verify";
+
+function allowedVerifyUri(uri) {
+  try {
+    const u = new URL(uri);
+    return u.protocol === "https:" &&
+      /(?:^|\.)(?:library\.)?thecontrarian\.in$/i.test(u.hostname);
+  } catch { return false; }
+}
+
+async function verifyCached(uri, ctx) {
+  const cacheUrl = "https://verify-cache.internal/" + encodeURIComponent(uri);
+  const cache = caches.default;
+  const hit = await cache.match(cacheUrl);
+  if (hit) return hit.json();
+  const resp = await fetch(VERIFY_API, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "authorization": "Bearer " + env_VERIFY_KEY,
+    },
+    body: JSON.stringify({ url: uri }),
+  });
+  if (!resp.ok) throw new Error("verify upstream " + resp.status);
+  const data = await resp.json();
+  const stored = new Response(JSON.stringify(data), {
+    headers: { "content-type": "application/json", "cache-control": "max-age=2592000" },
+  });
+  ctx.waitUntil(cache.put(cacheUrl, stored));
+  return data;
+}
+
+let env_VERIFY_KEY = "";
+
+function creatorString(author) {
+  if (!author) return "";
+  if (typeof author === "string") return author;
+  const list = Array.isArray(author.author) ? author.author : [author];
+  return list.map((a) => (a && a.name) || "").filter(Boolean).join(", ");
+}
+
+function reshape(kind, uri, v) {
+  const meta = v.metadata || {};
+  const dims = meta.dimensions || {};
+  const am = v.active_manifest || {};
+  if (kind === "mini") {
+    return {
+      creator: creatorString(am.author) || (meta.iptc || {}).author || "",
+      source: (am.digital_source_type && am.digital_source_type.label) || am.digital_source_type || "",
+      digital_source_type: (am.digital_source_type && am.digital_source_type.label) || am.digital_source_type || "",
+      date: (meta.exif || {}).date_time_original || "",
+      status: v.status || "",
+      trust: v.trust || {},
+      claim_generator: am.claim_generator || "",
+    };
+  }
+  if (kind === "exif") {
+    const exif = meta.exif || {};
+    return {
+      [uri]: {
+        width: dims.width || exif.width || 0,
+        height: dims.height || exif.height || 0,
+        exif,
+        iptc: meta.iptc || {},
+        photography: exif,
+      },
+    };
+  }
+  // c2pa_metadata — passthrough of the full verification payload
+  return v;
+}
+
+async function handleVerifyProxy(request, kind, ctx) {
+  const url = new URL(request.url);
+  const uri = url.searchParams.get("uri") || "";
+  if (!allowedVerifyUri(uri)) {
+    return new Response(JSON.stringify({ error: "uri not allowed" }), {
+      status: 403, headers: { "content-type": "application/json" },
+    });
+  }
+  try {
+    const data = await verifyCached(uri, ctx);
+    return new Response(JSON.stringify(reshape(kind, uri, data)), {
+      headers: {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "cache-control": "public, max-age=86400",
+      },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: "verification unavailable" }), {
+      status: 502, headers: { "content-type": "application/json" },
+    });
+  }
+}
+
 /* ── Worker entry point ── */
 export default {
   async fetch(request, env, ctx) {
+    env_VERIFY_KEY = env.C2PA_API_KEY || "";
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    // ── Verification proxy routes ────────────────────────────────
+    if (pathname.startsWith("/api/c2pa_mini")) return handleVerifyProxy(request, "mini", ctx);
+    if (pathname.startsWith("/api/exif_metadata")) return handleVerifyProxy(request, "exif", ctx);
+    if (pathname.startsWith("/api/c2pa_metadata")) return handleVerifyProxy(request, "c2pa", ctx);
 
     // Note: /cdn-cgi/* requests never reach Workers (Cloudflare reserves that path).
     // Image transform requests now use query params (?w=&q=&f=) routed through
