@@ -1370,7 +1370,7 @@ function lightboxHtml(imgPublicUrl, altText, og = {}) {
    /api/c2pa_metadata on this same origin. One upstream POST /v1/verify per
    image serves all three; originals are immutable, so responses are cached
    in the Cache API for 30 days — repeat views cost zero quota. */
-const VERIFY_API = "https://api.c2pa.thecontrarian.in/v1/verify";
+const VERIFY_API = "https://c2pa.creds.im/v1/verify";
 
 function allowedVerifyUri(uri) {
   try {
