@@ -158,7 +158,10 @@ function fetchWithTimeout(url, timeoutMs = 10000) {
     .finally(() => clearTimeout(timer));
 }
 
-async function fetchOGMetadata(imageUrl) {
+async function fetchOGMetadata(imageUrl, ctx) {
+  // In-process: one verifyCached call shared with the proxy endpoints (same
+  // cache key), reshaped locally — no loopback HTTP roundtrips through the
+  // worker's own zone, no duplicate upstream verifications.
   const og = {
     title: "",
     description: "",
@@ -169,50 +172,25 @@ async function fetchOGMetadata(imageUrl) {
     date: "",
   };
 
-  const encoded = encodeURIComponent(imageUrl);
+  try {
+    const v = await verifyCached(imageUrl, ctx);
+    const mini = reshape("mini", imageUrl, v);
+    og.creator = typeof mini.creator === "string" ? mini.creator : "";
+    og.source = mini.source || mini.digital_source_type || "";
+    og.date = mini.date || "";
 
-  // Fetch c2pa_mini and exif in parallel with 2s timeout
-  // If APIs are slow, we gracefully return defaults rather than blocking
-  const [miniRes, exifRes] = await Promise.allSettled([
-    fetchWithTimeout(C2PA_API + "/api/c2pa_mini?uri=" + encoded),
-    fetchWithTimeout(C2PA_API + "/api/exif_metadata?uri=" + encoded),
-  ]);
-
-  // Parse c2pa_mini
-  if (miniRes.status === "fulfilled" && miniRes.value.ok) {
-    try {
-      const mini = await miniRes.value.json();
-      if (mini) {
-        og.creator = mini.creator || "";
-        og.source = mini.source || mini.digital_source_type || "";
-        og.date = mini.date || "";
-      }
-    } catch { /* ignore parse errors */ }
-  }
-
-  // Parse exif_metadata
-  if (exifRes.status === "fulfilled" && exifRes.value.ok) {
-    try {
-      const data = await exifRes.value.json();
-      const key = Object.keys(data)[0];
-      if (key && data[key]) {
-        const meta = data[key];
-        og.width = meta.width || 0;
-        og.height = meta.height || 0;
-
-        // IPTC title/description for richer OG
-        const iptc = meta.iptc || {};
-        const photo = meta.photography || {};
-        if (iptc.title) og.title = iptc.title;
-        if (iptc.description || photo.description) {
-          og.description = iptc.description || photo.description;
-        }
-
-        // Fallback creator from EXIF
-        if (!og.creator && photo.artist) og.creator = photo.artist;
-      }
-    } catch { /* ignore parse errors */ }
-  }
+    const exifWrap = reshape("exif", imageUrl, v);
+    const meta = exifWrap[imageUrl] || {};
+    og.width = meta.width || 0;
+    og.height = meta.height || 0;
+    const iptc = meta.iptc || {};
+    const photo = meta.photography || {};
+    if (iptc.title) og.title = iptc.title;
+    if (iptc.description || photo.description) {
+      og.description = iptc.description || photo.description;
+    }
+    if (!og.creator && photo.artist) og.creator = photo.artist;
+  } catch { /* render with defaults if verification fails */ }
 
   return og;
 }
@@ -1402,11 +1380,13 @@ function allowedVerifyUri(uri) {
   } catch { return false; }
 }
 
-async function verifyCached(uri, ctx) {
-  const cacheUrl = "https://verify-cache.internal/" + encodeURIComponent(uri);
-  const cache = caches.default;
-  const hit = await cache.match(cacheUrl);
-  if (hit) return hit.json();
+// In-isolate coalescing: the shell fires mini+exif+c2pa fetches in parallel,
+// and a cold cache would otherwise run three upstream verifications of the
+// same asset. The Cache API key must live on this worker's own zone —
+// off-zone URLs silently fail to store.
+const inflight = new Map();
+
+async function verifyUpstream(uri) {
   const resp = await fetch(VERIFY_API, {
     method: "POST",
     headers: {
@@ -1416,15 +1396,29 @@ async function verifyCached(uri, ctx) {
     body: JSON.stringify({ url: uri }),
   });
   if (!resp.ok) throw new Error("verify upstream " + resp.status);
-  const data = await resp.json();
-  const stored = new Response(JSON.stringify(data), {
-    headers: { "content-type": "application/json", "cache-control": "max-age=2592000" },
-  });
-  ctx.waitUntil(cache.put(cacheUrl, stored));
-  return data;
+  return resp.json();
+}
+
+async function verifyCached(uri, ctx) {
+  const cacheUrl = "https://library.thecontrarian.in/__verify-cache/" + encodeURIComponent(uri);
+  const cache = caches.default;
+  const hit = await cache.match(cacheUrl);
+  if (hit) { lastCacheStatus = "hit"; return hit.json(); }
+  lastCacheStatus = "miss";
+  if (!inflight.has(uri)) {
+    inflight.set(uri, verifyUpstream(uri).then((data) => {
+      const stored = new Response(JSON.stringify(data), {
+        headers: { "content-type": "application/json", "cache-control": "max-age=2592000" },
+      });
+      ctx.waitUntil(cache.put(cacheUrl, stored));
+      return data;
+    }).finally(() => inflight.delete(uri)));
+  }
+  return inflight.get(uri);
 }
 
 let env_VERIFY_KEY = "";
+let lastCacheStatus = "unknown";
 
 function creatorString(author) {
   if (!author) return "";
@@ -1460,8 +1454,39 @@ function reshape(kind, uri, v) {
       },
     };
   }
-  // c2pa_metadata — passthrough of the full verification payload
-  return v;
+  // c2pa_metadata — reshape the verification payload into the legacy shell
+  // contract: action-based provenance entries, top-level digital_source_type,
+  // flattened author_info, plus the passthrough fields anything else consumes.
+  const signer = am.signer || {};
+  const validation = v.validation || {};
+  const dstLabel = (am.digital_source_type && am.digital_source_type.label) || am.digital_source_type || "";
+  const authorObj = am.author || null;
+  const names = authorObj && Array.isArray(authorObj.author)
+    ? authorObj.author.map((a) => (a && a.name) || "").filter(Boolean)
+    : [];
+  const provenance = (Array.isArray(am.actions) ? am.actions : []).map((a) => ({
+    action: a.action || "",
+    when: a.when || null,
+    parameters: a.parameters || {},
+    software: a.softwareAgent || am.claim_generator || "",
+    generator: a.softwareAgent || am.claim_generator || "",
+    issuer: signer.issuer || "",
+    title: dstLabel,
+    verification: validation.state || v.status || "",
+  }));
+  return {
+    ...v,
+    digital_source_type: dstLabel,
+    author_info: {
+      creator: names.join(", "),
+      name: names[0] || "",
+      names,
+      raw: authorObj,
+    },
+    thumbnails: v.thumbnails || null,
+    provenance,
+    provenance_summary: v.provenance || [],
+  };
 }
 
 async function handleVerifyProxy(request, kind, ctx) {
@@ -1479,6 +1504,7 @@ async function handleVerifyProxy(request, kind, ctx) {
         "content-type": "application/json",
         "access-control-allow-origin": "*",
         "cache-control": "public, max-age=86400",
+        "x-verify-cache": lastCacheStatus,
       },
     });
   } catch (e) {
@@ -1603,7 +1629,7 @@ export default {
     // Fetch OG metadata server-side (2s timeout — won't block forever)
     let og = {};
     try {
-      og = await fetchOGMetadata(imgPublicUrl);
+      og = await fetchOGMetadata(imgPublicUrl, ctx);
     } catch { /* render with defaults if metadata fetch fails */ }
 
     const altText = path;
@@ -1618,8 +1644,17 @@ export default {
       },
     });
 
-    // Cache in background — don't block the response
-    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    // Cache in background — don't block the response. The Cache API refuses
+    // no-store/private responses, so the stored copy gets cacheable headers
+    // while the browser still receives the no-store original.
+    const storeCopy = new Response(html, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+    ctx.waitUntil(cache.put(cacheKey, storeCopy));
     return response;
   },
 };
