@@ -173,7 +173,6 @@
   /* saturate() is what makes the blur read as crystal rather than fog —
      the colors behind the chip stay alive instead of washing to gray. */
   backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
   animation: carousel-bob 2.6s ease-in-out infinite;
   color: var(--controls-glyph);
   outline: none;
@@ -274,7 +273,6 @@
   color: #d04b36;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   box-shadow: var(--controls-shadow);
   filter: none;
   animation: carousel-bob 2.6s ease-in-out infinite;
@@ -379,7 +377,6 @@
   transition: opacity 300ms ease;
   z-index: 5;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 /* Controls visibility */
@@ -579,7 +576,6 @@ body.photogallery-carousel {
   
   background: rgba(12, 12, 12, 0.58);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   
   pointer-events: none;
 }

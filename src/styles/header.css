@@ -94,7 +94,6 @@
 .site-header.is-scrolled {
   background-color: rgba(75, 85, 99, 0.92);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .site-header.is-scrolled .site-header-inner {
@@ -308,7 +307,6 @@ body.text-only .eye-slash {
   isolation: isolate;
   /* Ensure no backdrop filters interfere */
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   /* Force stacking context without interfering with translateX */
   will-change: transform;
   /* Additional isolation properties */
@@ -432,7 +430,6 @@ body.text-only .eye-slash {
 .mobile-nav-overlay,
 .mobile-nav-content {
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
 /* Ensure mobile navigation is always above any backdrop-filtered elements */
