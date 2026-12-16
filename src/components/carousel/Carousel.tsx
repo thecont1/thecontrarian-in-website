@@ -1,9 +1,8 @@
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
 import CaptionToggle from "./CaptionToggle.js";
 import { cfImageUrl } from "../../utils/api.js";
-import { getImageMetadataClient, openC2PAOverlay } from "../../utils/verify.client.js";
+import { getImageMetadataClient } from "../../utils/verify.client.js";
 import type { ImageMetadata } from "../../utils/verify-result.js";
-import { CR_LOGO_SVG } from "../icons/cr-logo-svg.js";
 const InfoPanel = lazy(() => import("./InfoPanel.js"));
 
 function placeholderSvg(w: number, h: number): string {
@@ -58,20 +57,41 @@ export default function Carousel({ images }: { images: Image[] }) {
     return initial;
   });
 
+  const [verifyStateBySrc, setVerifyStateBySrc] = useState<Record<string, 'pending' | 'error' | undefined>>({});
+
+  // When the info panel opens, verify the current image against
+  // c2pa.creds.im in the browser. Build-time metadata covers EXIF/IPTC
+  // but carries no Content Credentials, so the client-side verify runs
+  // even for images that already have build metadata — exactly once per
+  // image per session (the embed also caches by URL). The fresh result
+  // replaces the build metadata wholesale because it is a superset:
+  // EXIF + IPTC + photography + credentials.
   useEffect(() => {
     const image = images[index];
     const src = image?.src;
-    if (!showInfo || !src || image.metadata || resolvedMetadataBySrc[src] || requestedMetadataRef.current.has(src)) return;
+    const existing = src ? resolvedMetadataBySrc[src] ?? image?.metadata : undefined;
+    if (!showInfo || !src || existing?.credentials || verifyStateBySrc[src] === 'error' || requestedMetadataRef.current.has(src)) return;
     requestedMetadataRef.current.add(src);
-    let cancelled = false;
+    setVerifyStateBySrc((previous) => ({ ...previous, [src]: 'pending' }));
+    // Deliberately no cancellation: autoplay advances the carousel every
+    // few seconds, and a verify round-trip can take just as long — an
+    // aborted fetch would never finish, and its result is worth caching
+    // regardless of which slide is current when it lands.
     getImageMetadataClient(src).then((meta) => {
-      if (!meta || cancelled) return;
+      if (!meta) {
+        setVerifyStateBySrc((previous) => ({ ...previous, [src]: 'error' }));
+        return;
+      }
       setResolvedMetadataBySrc((previous) => ({ ...previous, [src]: meta }));
+      setVerifyStateBySrc((previous) => {
+        const next = { ...previous };
+        delete next[src];
+        return next;
+      });
     }).finally(() => {
-      if (!resolvedMetadataBySrc[src]) requestedMetadataRef.current.delete(src);
+      requestedMetadataRef.current.delete(src);
     });
-    return () => { cancelled = true; };
-  }, [images, index, showInfo, resolvedMetadataBySrc]);
+  }, [images, index, showInfo, resolvedMetadataBySrc, verifyStateBySrc]);
 
   // Publish a global lookup so the Lightbox (plain JS) can display the same metadata.
   useEffect(() => {
@@ -193,9 +213,13 @@ export default function Carousel({ images }: { images: Image[] }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Autoplay effect with smooth infinite loop
+  // Autoplay effect with smooth infinite loop. The open info panel pauses
+  // the show while the visitor reads — the verified metadata is keyed to
+  // the current image and must not swap under their eyes — but closing the
+  // panel resumes it, because reading is not navigation. Manual navigation
+  // (arrows, swipe) still takes lasting control via userTookControl.
   useEffect(() => {
-    if (userTookControl || images.length < 2) return;
+    if (userTookControl || showInfo || images.length < 2) return;
 
     const timer = window.setTimeout(() => {
       setIndex((i) => {
@@ -205,7 +229,7 @@ export default function Carousel({ images }: { images: Image[] }) {
     }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [userTookControl, images.length, index]);
+  }, [userTookControl, showInfo, images.length, index]);
 
   useEffect(() => {
     if (images.length < 2) return;
@@ -364,19 +388,6 @@ export default function Carousel({ images }: { images: Image[] }) {
       </div>
 
       <div className="carousel-controls">
-        {showInfo && (
-          <button
-            type="button"
-            className="c2pa-indicator carousel-cr-button"
-            onClick={() => openC2PAOverlay(currentImage.src)}
-            aria-label="View Content Credentials"
-            title="Content Credentials"
-          >
-            <span dangerouslySetInnerHTML={{ __html: CR_LOGO_SVG }} />
-            <span className="c2pa-indicator-label">content credentials</span>
-          </button>
-        )}
-
         <button type="button" aria-label="Previous image" onClick={onPrev}>
           <span className="carousel-glyph" aria-hidden="true">
             &lt;
@@ -406,7 +417,7 @@ export default function Carousel({ images }: { images: Image[] }) {
             metadata={metadata}
             imageSrc={currentImage.src}
             onClose={onToggleInfo}
-            showCRButton={false}
+            credentialsPending={!metadata.credentials && verifyStateBySrc[currentImage.src] === 'pending'}
             isVisible={showInfo}
           />
         </Suspense>
