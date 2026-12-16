@@ -14,6 +14,33 @@ const inflight = new Map<string, Promise<ImageMetadata | null>>();
 let cacheLoad: Promise<void> | null = null;
 let cacheWrite = Promise.resolve();
 let missingKeyWarned = false;
+let rateLimitTail: Promise<void> = Promise.resolve();
+let nextRequestAt = 0;
+
+const REQUEST_SPACING_MS = 1050; // stay below the API's 60 requests/minute key limit
+const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
+const MAX_ATTEMPTS = 4;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function acquireRateSlot() {
+  const turn = rateLimitTail.then(async () => {
+    const now = Date.now();
+    const startAt = Math.max(now, nextRequestAt);
+    nextRequestAt = startAt + REQUEST_SPACING_MS;
+    if (startAt > now) await sleep(startAt - now);
+  });
+  rateLimitTail = turn.catch(() => {});
+  await turn;
+}
+
+function retryDelay(response: Response, attempt: number): number {
+  const retryAfter = Number(response.headers.get('retry-after'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return Math.min(retryAfter * 1000, 45_000);
+  return Math.min(1000 * (2 ** attempt), 8000);
+}
 
 async function loadCache() {
   if (cacheLoad) return cacheLoad;
@@ -77,20 +104,27 @@ export async function getImageMetadataServer(imagePath: string): Promise<ImageMe
       }
       return null;
     }
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 120_000);
     try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${secret}`,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ url }),
-        signal: controller.signal,
-      });
-      if (!response.ok) {
-        console.warn(`[verify.server] Metadata verification returned HTTP ${response.status} for ${url}`);
+      let response: Response | null = null;
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+        await acquireRateSlot();
+        response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${secret}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ url }),
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!RETRYABLE_STATUSES.has(response.status) || attempt === MAX_ATTEMPTS - 1) break;
+        const delay = retryDelay(response, attempt);
+        console.warn(`[verify.server] Metadata verification returned HTTP ${response.status} for ${url}; retrying in ${Math.ceil(delay / 1000)}s.`);
+        await response.arrayBuffer().catch(() => new ArrayBuffer(0));
+        await sleep(delay);
+      }
+      if (!response || !response.ok) {
+        console.warn(`[verify.server] Metadata verification returned HTTP ${response?.status || 0} for ${url}`);
         return null;
       }
       const result = await response.json() as VerifyResult;
@@ -103,8 +137,6 @@ export async function getImageMetadataServer(imagePath: string): Promise<ImageMe
     } catch (error) {
       console.warn(`[verify.server] Metadata verification failed for ${url}:`, error instanceof Error ? error.message : error);
       return null;
-    } finally {
-      clearTimeout(timeout);
     }
   })().finally(() => inflight.delete(cacheKey));
   inflight.set(cacheKey, request);
