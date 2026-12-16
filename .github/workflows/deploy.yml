@@ -34,6 +34,20 @@ jobs:
       - name: Install Node dependencies
         run: bun install --frozen-lockfile
 
+      # The build-time C2PA verification cache is additive and content-keyed
+      # per image URL, so any recent copy is worth restoring: images already
+      # verified cost nothing, only genuinely new ones hit the metered API.
+      # Without this every cold-cache deploy re-verified the entire ~377-image
+      # catalog (~$0.15 of metered usage per deploy, dozens of times a month).
+      # Cache entries are immutable once written, so each run saves under a
+      # fresh run-id key and restores the most recent prefix match.
+      - name: Restore C2PA verification cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/c2pa-verify.json
+          key: c2pa-verify-v1-${{ github.run_id }}
+          restore-keys: c2pa-verify-v1-
+
       - name: Render DataStory notebooks
         run: uv run python scripts/render_notebook.py
 
