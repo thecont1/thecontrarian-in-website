@@ -15,7 +15,7 @@ RewriteRule ^library/originals/(.*)$ https://library.thecontrarian.in/originals/
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
-    Header set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; frame-src 'none'; script-src 'self' 'unsafe-inline' 'report-sample' https://cdn.jsdelivr.net https://c2pa.creds.im; script-src-attr 'none'; style-src 'self' 'unsafe-inline' 'report-sample' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://library.thecontrarian.in https://apps.thecontrarian.in; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://apps.thecontrarian.in https://c2pa.creds.im; manifest-src 'self'; worker-src 'self' blob:"
+    Header set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; frame-src 'none'; script-src 'self' 'unsafe-inline' 'report-sample' https://cdn.jsdelivr.net https://c2pa.creds.im https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' 'report-sample' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://library.thecontrarian.in https://apps.thecontrarian.in; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://apps.thecontrarian.in https://c2pa.creds.im https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self' blob:"
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
