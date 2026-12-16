@@ -2,12 +2,13 @@
 import { getCollection } from "astro:content";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
-import C2PAOverlay from "../../components/ui/C2PAOverlay.astro";
+import C2PAEmbed from "../../components/ui/C2PAEmbed.astro";
 import { AUTHOR } from "../../data/author";
 import "../../styles/fonts.css";
 import "../../styles/global.css";
 import "../../styles/header.css";
 import "../../styles/footer.css";
+import "../../styles/c2pa.css";
 
 const codeProjects = await getCollection("code", ({ data }) => data.status === "published");
 
@@ -99,7 +100,7 @@ const personJsonLd = {
     </main>
 
     <SiteFooter />
-    <C2PAOverlay />
+    <C2PAEmbed />
     <script is:inline src="/textmode.js" defer></script>
     <script is:inline src="/snow-loader.js" defer></script>
     <script is:inline src="/mobile-nav.js" defer></script>

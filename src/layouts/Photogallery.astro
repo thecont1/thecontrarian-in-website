@@ -3,12 +3,11 @@ import type { CollectionEntry } from "astro:content";
 import Layout from "./Layout.astro";
 import SchemaMarkup from "../components/seo/SchemaMarkup.astro";
 import Lightbox from "../components/ui/Lightbox.astro";
-import C2PAOverlay from "../components/ui/C2PAOverlay.astro";
 import Carousel from "../components/carousel/Carousel.tsx";
 import "../styles/photogallery.css";
 import "../styles/carousel.css";
 import "../styles/info-panel.css";
-import { getImageMetadata } from "../utils/exif";
+import { getImageMetadataServer } from "../utils/verify.server";
 import { mapWithConcurrency } from "../utils/api";
 
 interface Props {
@@ -43,7 +42,7 @@ const formattedDate = post.data.date ? new Intl.DateTimeFormat('en-US', {
 const metadataCache = new Map<string, any>();
 async function getMetaForImage(imgSrc: string): Promise<any> {
   if (metadataCache.has(imgSrc)) return metadataCache.get(imgSrc);
-  const meta = await getImageMetadata(imgSrc);
+  const meta = await getImageMetadataServer(imgSrc);
   metadataCache.set(imgSrc, meta);
   return meta;
 }
@@ -73,7 +72,7 @@ async function getMetaForImage(imgSrc: string): Promise<any> {
             return {
               src: img.src,
               caption: img.caption,
-              metadata: meta || {}
+              metadata: meta || undefined
             };
           }, 4)}
           client:load
@@ -98,8 +97,6 @@ async function getMetaForImage(imgSrc: string): Promise<any> {
     <!-- Small buffer to push carousel up for footer -->
     <div class="carousel-scroll-buffer"></div>
 
-    <!-- C2PA Overlay -->
-    <C2PAOverlay />
   </Layout>
 ) : (
   <Layout title={post.data.title} description={seoDescription} image={post.data.heroImage || images[0]?.src} type="article" publishedDate={post.data.date?.toISOString()}>
@@ -181,8 +178,6 @@ async function getMetaForImage(imgSrc: string): Promise<any> {
         />
       )}
 
-      <!-- C2PA Overlay -->
-      <C2PAOverlay />
     </div>
   </Layout>
 )}

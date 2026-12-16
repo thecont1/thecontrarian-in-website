@@ -2,7 +2,6 @@
 import { render, type CollectionEntry } from "astro:content";
 import Lightbox from "../components/ui/Lightbox.astro";
 import ScreenToggle from "../components/ui/ScreenToggle.astro";
-import C2PAOverlay from "../components/ui/C2PAOverlay.astro";
 import ContentsToggle from "../components/ui/ContentsToggle.astro";
 import fs from "node:fs";
 import path from "node:path";
@@ -100,7 +99,6 @@ if (fs.existsSync(notebookHtmlPath)) {
 
   <Lightbox selector=".notebook-wrapper" gallery={post.data.lightbox?.gallery} />
   <ScreenToggle />
-  <C2PAOverlay />
 </article>
 
 <script>

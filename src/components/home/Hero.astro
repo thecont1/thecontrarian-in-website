@@ -6,12 +6,13 @@ import "../../styles/home.css";
 import "../../styles/carousel.css";
 import "../../styles/info-panel.css";
 import { mapWithConcurrency } from "../../utils/api";
-import { getImageCaption, getImageMetadata } from "../../utils/exif";
+import { getImageCaption } from "../../utils/exif";
+import { getImageMetadataServer } from "../../utils/verify.server";
 
 const images = await mapWithConcurrency(
   CAROUSEL_IMAGES,
   async (img) => {
-    const meta = await getImageMetadata(img.src);
+    const meta = await getImageMetadataServer(img.src);
     const caption = getImageCaption(meta) || '';
 
     return {
@@ -20,7 +21,7 @@ const images = await mapWithConcurrency(
       alt: caption,
       width: meta?.width,
       height: meta?.height,
-      metadata: meta || {},
+      metadata: meta || undefined,
     };
   },
   4

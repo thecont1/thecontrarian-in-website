@@ -1,7 +1,6 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
 import Lightbox from "../components/ui/Lightbox.astro";
-import C2PAOverlay from "../components/ui/C2PAOverlay.astro";
 import Note from "../components/ui/Note.astro";
 import "../styles/global.css";
 import "../styles/header.css";
@@ -123,7 +122,6 @@ const tags = [...(post.data.theme || []), ...(post.data.geography || [])];
       gallery={true} 
     />
   )}
-  <C2PAOverlay />
 </article>
 
 <script>

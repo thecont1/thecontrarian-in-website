@@ -1,36 +1,6 @@
 import { CR_LOGO_SVG } from "../icons/cr-logo-svg.js";
-import { openC2PAOverlay } from "../../utils/c2pa.js";
-
-type ImageMetadata = {
-  filename?: string;
-  format?: string;
-  size?: [number, number];
-  width?: number;
-  height?: number;
-  exif?: Record<string, any>;
-  iptc?: {
-    title?: string;
-    description?: string;
-    location?: string;
-    city?: string;
-    keywords?: string;
-  };
-  photography?: {
-    camera_make?: string;
-    camera_model?: string;
-    lens_model?: string;
-    aperture?: string;
-    shutter_speed?: string;
-    iso?: number;
-    focal_length?: string;
-    date_original?: string;
-    date_taken?: string;
-    artist?: string;
-    copyright?: string;
-    description?: string;
-    title?: string;
-  };
-};
+import { openC2PAOverlay } from "../../utils/verify.client.js";
+import type { ImageMetadata } from "../../utils/verify-result.js";
 
 type Props = {
   metadata: ImageMetadata;

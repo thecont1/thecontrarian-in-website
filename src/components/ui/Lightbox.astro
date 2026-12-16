@@ -57,7 +57,7 @@ const { selector = "main", gallery = true, includeHero = false } = Astro.props;
 </div>
 
 <script>
-  import { openC2PAOverlay } from "../../utils/c2pa.js";
+  import { getImageMetadataClient, openC2PAOverlay } from "../../utils/verify.client.js";
   
   function initLightbox() {
     const lightbox = document.getElementById("lightbox");
@@ -135,27 +135,44 @@ const { selector = "main", gallery = true, includeHero = false } = Astro.props;
       return program !== undefined ? (programs[program] || '') : '';
     };
 
-    const buildSection = (title: string, rows: Array<{label: string, value: any}>) => {
+    const buildSection = (title: string, rows: Array<{label: string, value: any}>): HTMLElement | null => {
       const validRows = rows.filter(r => r.value !== '' && r.value !== undefined && r.value !== null);
-      if (validRows.length === 0) return '';
-      return `
-        <div class="info-panel-section">
-          <div class="info-panel-section-title">${title}</div>
-          <div class="info-panel-details">
-            ${validRows.map(r => `<div class="info-panel-row"><span class="info-panel-label">${r.label}</span><span class="info-panel-value">${r.value}</span></div>`).join('')}
-          </div>
-        </div>
-      `;
+      if (validRows.length === 0) return null;
+      const section = document.createElement('div');
+      section.className = 'info-panel-section';
+      const heading = document.createElement('div');
+      heading.className = 'info-panel-section-title';
+      heading.textContent = title;
+      const details = document.createElement('div');
+      details.className = 'info-panel-details';
+      for (const row of validRows) {
+        const item = document.createElement('div');
+        item.className = 'info-panel-row';
+        const label = document.createElement('span');
+        label.className = 'info-panel-label';
+        label.textContent = row.label;
+        const value = document.createElement('span');
+        value.className = 'info-panel-value';
+        value.textContent = String(row.value);
+        item.append(label, value);
+        details.appendChild(item);
+      }
+      section.append(heading, details);
+      return section;
     };
 
-    const C2PA_API = 'https://c2pa.thecontrarian.in';
-
-    const resolveImageUri = (imgPath: string): string => {
-      if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) return imgPath;
-      if (imgPath.startsWith('/library/')) {
-        return `https://library.thecontrarian.in${imgPath.replace('/library', '')}`;
-      }
-      return imgPath;
+    const createInfoPanel = (sections: Array<HTMLElement | null>) => {
+      const panel = document.createElement('div');
+      panel.className = 'carousel-info-panel';
+      const header = document.createElement('div');
+      header.className = 'info-panel-header';
+      const title = document.createElement('span');
+      title.className = 'info-panel-title';
+      title.textContent = 'Image Info';
+      header.appendChild(title);
+      panel.appendChild(header);
+      sections.forEach((section) => { if (section) panel.appendChild(section); });
+      return panel;
     };
 
     const normalizeToPathname = (imgUrl: string) => {
@@ -180,18 +197,7 @@ const { selector = "main", gallery = true, includeHero = false } = Astro.props;
         const cacheKey = imgUrl;
         if (metadataCache.has(cacheKey)) return metadataCache.get(cacheKey);
 
-        // Call hosted EXIF API
-        const uri = resolveImageUri(normalizeToPathname(imgUrl));
-        const apiUrl = `${C2PA_API}/api/exif_metadata?uri=${encodeURIComponent(uri)}`;
-        const resp = await fetch(apiUrl);
-        if (!resp.ok) {
-          metadataCache.set(cacheKey, null);
-          return null;
-        }
-        const data = await resp.json();
-        // API returns { "filename": { ...metadata } } — extract first value
-        const keys = Object.keys(data);
-        const meta = keys.length > 0 ? data[keys[0]] : null;
+        const meta = await getImageMetadataClient(imgUrl);
         metadataCache.set(cacheKey, meta);
         return meta;
       } catch {
@@ -202,21 +208,19 @@ const { selector = "main", gallery = true, includeHero = false } = Astro.props;
     const updateCaptionAndMeta = async (targetImgEl: HTMLImageElement) => {
       if (!exifContainer) return;
 
-      exifContainer.innerHTML = '<p class="loading-meta">Fetching metadata...</p>';
+      const loading = document.createElement('p');
+      loading.className = 'loading-meta';
+      loading.textContent = 'Fetching metadata...';
+      exifContainer.replaceChildren(loading);
 
       try {
         const meta = await getMetadata(targetImgEl.currentSrc || targetImgEl.src);
         if (!meta) {
-          exifContainer.innerHTML = `
-            <div class="carousel-info-panel">
-              <div class="info-panel-header">
-                <span class="info-panel-title">Image Info</span>
-              </div>
-              ${buildSection('File', [
-                { label: 'Dimensions', value: `${targetImgEl.naturalWidth} × ${targetImgEl.naturalHeight}` }
-              ])}
-            </div>
-          `;
+          exifContainer.replaceChildren(createInfoPanel([
+            buildSection('File', [
+              { label: 'Dimensions', value: `${targetImgEl.naturalWidth} × ${targetImgEl.naturalHeight}` }
+            ])
+          ]));
           return;
         }
 
@@ -283,16 +287,13 @@ const { selector = "main", gallery = true, includeHero = false } = Astro.props;
           })() },
         ]);
         
-        exifContainer.innerHTML = `
-          <div class="carousel-info-panel">
-            <div class="info-panel-header">
-              <span class="info-panel-title">Image Info</span>
-            </div>
-            ${fileSection}${cameraSection}${exposureSection}${captureSection}${processingSection}${creditsSection}
-          </div>
-        `;
+        exifContainer.replaceChildren(createInfoPanel([
+          fileSection, cameraSection, exposureSection, captureSection, processingSection, creditsSection
+        ]));
       } catch (err) {
-        exifContainer.innerHTML = `<p>Metadata unavailable</p>`;
+        const unavailable = document.createElement('p');
+        unavailable.textContent = 'Metadata unavailable';
+        exifContainer.replaceChildren(unavailable);
       }
     };
 
@@ -489,7 +490,7 @@ const { selector = "main", gallery = true, includeHero = false } = Astro.props;
       c2paBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const currentImgEl = lightboxImages[activeImgIndex] as HTMLImageElement;
-        if (currentImgEl?.src) openC2PAOverlay(currentImgEl.src);
+        if (currentImgEl?.src) openC2PAOverlay(currentImgEl);
       });
     }
 

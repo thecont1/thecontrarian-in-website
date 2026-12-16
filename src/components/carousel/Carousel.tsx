@@ -1,9 +1,9 @@
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
 import CaptionToggle from "./CaptionToggle.js";
 import { cfImageUrl } from "../../utils/api.js";
-import { getImageMetadata } from "../../utils/exif.js";
+import { getImageMetadataClient, openC2PAOverlay } from "../../utils/verify.client.js";
+import type { ImageMetadata } from "../../utils/verify-result.js";
 import { CR_LOGO_SVG } from "../icons/cr-logo-svg.js";
-import { openC2PAOverlay } from "../../utils/c2pa.js";
 const InfoPanel = lazy(() => import("./InfoPanel.js"));
 
 function placeholderSvg(w: number, h: number): string {
@@ -15,37 +15,6 @@ declare global {
     __imageMetadataBySrc?: Map<string, any>;
   }
 }
-
-type ImageMetadata = {
-  filename?: string;
-  format?: string;
-  size?: [number, number];
-  width?: number;
-  height?: number;
-  exif?: Record<string, any>;
-  iptc?: {
-    title?: string;
-    description?: string;
-    location?: string;
-    city?: string;
-    keywords?: string;
-  };
-  photography?: {
-    camera_make?: string;
-    camera_model?: string;
-    lens_model?: string;
-    aperture?: string;
-    shutter_speed?: string;
-    iso?: number;
-    focal_length?: string;
-    date_original?: string;
-    date_taken?: string;
-    artist?: string;
-    copyright?: string;
-    description?: string;
-    title?: string;
-  };
-};
 
 type Image = {
   src: string;
@@ -90,43 +59,19 @@ export default function Carousel({ images }: { images: Image[] }) {
   });
 
   useEffect(() => {
+    const image = images[index];
+    const src = image?.src;
+    if (!showInfo || !src || image.metadata || resolvedMetadataBySrc[src] || requestedMetadataRef.current.has(src)) return;
+    requestedMetadataRef.current.add(src);
     let cancelled = false;
-    const missingImages = images.filter((img) => img?.src && !img.metadata && !requestedMetadataRef.current.has(img.src));
-
-    if (!missingImages.length) return;
-
-    missingImages.forEach((img) => requestedMetadataRef.current.add(img.src));
-
-    (async () => {
-      const entries = await Promise.all(
-        missingImages.map(async (img) => {
-          const meta = await getImageMetadata(img.src);
-          return [img.src, meta] as const;
-        })
-      );
-
-      if (cancelled) return;
-
-      const successfulEntries = entries.filter(([, meta]) => !!meta) as Array<readonly [string, ImageMetadata]>;
-      if (!successfulEntries.length) return;
-
-      setResolvedMetadataBySrc((prev) => {
-        const next = { ...prev };
-        let changed = false;
-        successfulEntries.forEach(([src, meta]) => {
-          if (next[src] !== meta) {
-            next[src] = meta;
-            changed = true;
-          }
-        });
-        return changed ? next : prev;
-      });
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [images]);
+    getImageMetadataClient(src).then((meta) => {
+      if (!meta || cancelled) return;
+      setResolvedMetadataBySrc((previous) => ({ ...previous, [src]: meta }));
+    }).finally(() => {
+      if (!resolvedMetadataBySrc[src]) requestedMetadataRef.current.delete(src);
+    });
+    return () => { cancelled = true; };
+  }, [images, index, showInfo, resolvedMetadataBySrc]);
 
   // Publish a global lookup so the Lightbox (plain JS) can display the same metadata.
   useEffect(() => {

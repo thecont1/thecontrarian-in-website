@@ -3,7 +3,6 @@ import { render, type CollectionEntry } from "astro:content";
 import Lightbox from "../components/ui/Lightbox.astro";
 import ScreenToggle from "../components/ui/ScreenToggle.astro";
 import ContentsToggle from "../components/ui/ContentsToggle.astro";
-import C2PAOverlay from "../components/ui/C2PAOverlay.astro";
 import Note from "../components/ui/Note.astro";
 import "../styles/essay.css";
 
@@ -92,7 +91,6 @@ const lightboxEnabled = post.data.lightbox?.gallery !== false;
   )}
 
   <ScreenToggle />
-  <C2PAOverlay />
 </article>
 
 <style is:global>

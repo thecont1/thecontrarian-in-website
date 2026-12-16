@@ -2,9 +2,8 @@
 import { render, getEntries, type CollectionEntry } from "astro:content";
 import Carousel from "../components/carousel/Carousel.tsx";
 import ScreenToggle from "../components/ui/ScreenToggle.astro";
-import C2PAOverlay from "../components/ui/C2PAOverlay.astro";
 import "../styles/home.css";
-import { getImageMetadata } from "../utils/exif";
+import { getImageMetadataServer } from "../utils/verify.server";
 import { mapWithConcurrency } from "../utils/api";
 
 interface Props {
@@ -30,12 +29,12 @@ const flattened = photogalleries.flatMap((g: any) =>
 );
 
 const carouselImages = await mapWithConcurrency(flattened, async ({ img }) => {
-  const meta = await getImageMetadata(img.src);
+  const meta = await getImageMetadataServer(img.src);
   const filename = img.src.split('/').pop()?.replace(/\.[^/.]+$/, '') || '';
   return {
     src: img.src,
     caption: img.caption || img.alt || filename,
-    metadata: meta || {}
+    metadata: meta || undefined
   };
 }, 4);
 
@@ -85,7 +84,6 @@ const backgroundColor = post.data.backgroundColor || "var(--paper)";
   </section>
 
   <ScreenToggle />
-  <C2PAOverlay />
 </div>
 
 <script>

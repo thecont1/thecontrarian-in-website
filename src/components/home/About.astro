@@ -1,5 +1,5 @@
 ---
-import { getImageMetadata } from "../../utils/exif";
+import { getImageMetadataServer } from "../../utils/verify.server";
 
 const aboutImages = [
   { src: "/library/about/ms1.jpg", alt: "Portrait by my 3 year-old niece", caption: "Portrait by my 3 year-old niece when I was teaching her how to make a portrait. San Jose, 2013." },
@@ -9,7 +9,7 @@ const aboutImages = [
 
 const aboutImagesWithDimensions = await Promise.all(
   aboutImages.map(async (img) => {
-    const meta = await getImageMetadata(img.src);
+    const meta = await getImageMetadataServer(img.src);
     return { ...img, width: meta?.width, height: meta?.height };
   })
 );

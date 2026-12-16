@@ -4,11 +4,12 @@ import SiteFooter from "../components/SiteFooter.astro";
 import HomeHero from "../components/home/Hero.astro";
 import HomeProjects from "../components/home/Projects.astro";
 import HomeAbout from "../components/home/About.astro";
-import C2PAOverlay from "../components/ui/C2PAOverlay.astro";
+import C2PAEmbed from "../components/ui/C2PAEmbed.astro";
 import { CAROUSEL_IMAGES } from "../data/carousel";
 import { cfImageUrl } from "../utils/api";
 import { AUTHOR } from "../data/author";
-import { getImageCaption, getImageMetadata } from "../utils/exif";
+import { getImageCaption } from "../utils/exif";
+import { getImageMetadataServer } from "../utils/verify.server";
 import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/header.css";
@@ -17,12 +18,13 @@ import "../styles/projects.css";
 import "../styles/pages.css";
 import "../styles/footer.css";
 import "../styles/home.css";
+import "../styles/c2pa.css";
 
 const title = "Mahesh Shantaram | Visual Artist, Data Scientist";
 const description = "Documentary photographer, visual artist, and data scientist based in Bangalore, India. Personal and subjective photo series studying complex systems, societies, and institutions.";
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(AUTHOR.image, Astro.site).href;
-const ogImageMeta = await getImageMetadata(AUTHOR.image);
+const ogImageMeta = await getImageMetadataServer(AUTHOR.image);
 const ogImageAlt = getImageCaption(ogImageMeta) || AUTHOR.description;
 const ogImageWidth = ogImageMeta?.width;
 const ogImageHeight = ogImageMeta?.height;
@@ -146,7 +148,7 @@ const personJsonLd = {
 
       <SiteFooter />
     </main>
-    <C2PAOverlay />
+    <C2PAEmbed />
     <script is:inline src="/textmode.js" defer></script>
     <script is:inline src="/curtain-scroll-fallback.js" defer></script>
     <script is:inline src="/snow-loader.js" defer></script>

@@ -24,7 +24,7 @@ const { imgSrc, className = "" } = Astro.props;
 </button>
 
 <script>
-  import { openC2PAOverlay } from "../../utils/c2pa.js";
+  import { openC2PAOverlay } from "../../utils/verify.client.js";
   
   function initC2PAToggles() {
     const toggles = document.querySelectorAll('.c2pa-indicator');
