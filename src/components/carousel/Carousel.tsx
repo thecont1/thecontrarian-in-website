@@ -1,4 +1,5 @@
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import CaptionToggle from "./CaptionToggle.js";
 import { cfImageUrl } from "../../utils/api.js";
 import { getImageMetadataClient } from "../../utils/verify.client.js";
@@ -28,6 +29,14 @@ export default function Carousel({ images }: { images: Image[] }) {
   const [index, setIndex] = useState(0);
   const [showInfo, setShowInfo] = useState(false);
   const [userTookControl, setUserTookControl] = useState(false);
+  // Controls and the info panel portal to document.body after mounting:
+  // the carousel island lives inside .carousel-hero-fixed (position:fixed,
+  // z-index 1), a stacking context that would trap them below the site
+  // header (z-index 10) no matter what z-index they carried internally.
+  // Mount-gating keeps server HTML and the first client render identical —
+  // createPortal needs a real DOM node that doesn't exist during SSR.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   // Only the current slide's image is revealed on initial mount; the
   // rest show a tiny inline-SVG placeholder sized to the image's
   // natural dimensions. As the user scrolls (or autoplay advances),
@@ -387,40 +396,45 @@ export default function Carousel({ images }: { images: Image[] }) {
         ))}
       </div>
 
-      <div className="carousel-controls">
-        <button type="button" aria-label="Previous image" onClick={onPrev}>
-          <span className="carousel-glyph" aria-hidden="true">
-            &lt;
-          </span>
-        </button>
+      {mounted && createPortal(
+        <div className="carousel-overlay-root">
+          <div className="carousel-controls">
+            <button type="button" aria-label="Previous image" onClick={onPrev}>
+              <span className="carousel-glyph" aria-hidden="true">
+                &lt;
+              </span>
+            </button>
 
-        <CaptionToggle enabled={showInfo} onToggle={onToggleInfo} />
+            <CaptionToggle enabled={showInfo} onToggle={onToggleInfo} />
 
-        <button type="button" aria-label="Next image" onClick={onNext}>
-          <span className="carousel-glyph" aria-hidden="true">
-            &gt;
-          </span>
-        </button>
-      </div>
+            <button type="button" aria-label="Next image" onClick={onNext}>
+              <span className="carousel-glyph" aria-hidden="true">
+                &gt;
+              </span>
+            </button>
+          </div>
 
-      {metadata && (
-        <Suspense fallback={null}>
-          {/*
-           * Always mounted (when metadata is available) so the CSS
-           * transition can play both directions: hidden →
-           * translateX(100%) + opacity 0, visible → translateX(0)
-           * + opacity 1. Unmounting on close would skip the slide-out
-           * animation entirely; the `is-visible` class toggles
-           * between states and the panel stays in the DOM.
-           */}
-          <InfoPanel
-            metadata={metadata}
-            imageSrc={currentImage.src}
-            onClose={onToggleInfo}
-            credentialsPending={!metadata.credentials && verifyStateBySrc[currentImage.src] === 'pending'}
-            isVisible={showInfo}
-          />
-        </Suspense>
+          {metadata && (
+            <Suspense fallback={null}>
+              {/*
+               * Always mounted (when metadata is available) so the CSS
+               * transition can play both directions: hidden →
+               * translateX(100%) + opacity 0, visible → translateX(0)
+               * + opacity 1. Unmounting on close would skip the slide-out
+               * animation entirely; the `is-visible` class toggles
+               * between states and the panel stays in the DOM.
+               */}
+              <InfoPanel
+                metadata={metadata}
+                imageSrc={currentImage.src}
+                onClose={onToggleInfo}
+                credentialsPending={!metadata.credentials && verifyStateBySrc[currentImage.src] === 'pending'}
+                isVisible={showInfo}
+              />
+            </Suspense>
+          )}
+        </div>,
+        document.body
       )}
       {showInfo && !metadata && <div className="debug-no-meta">Loading metadata…</div>}
     </div>

@@ -209,12 +209,11 @@ const StatusCard = ({ credentials, pending }: { credentials?: CredentialsInfo; p
 
   const status = credentials.status || 'no_manifest';
   const presentation = STATUS_PRESENTATION[status] || STATUS_PRESENTATION.no_manifest;
-  const provenanceCount = credentials.provenance?.length || 0;
+  // Only the no-manifest state carries a description; the entry count was
+  // dropped because the Provenance History section already enumerates them.
   const description = status === 'no_manifest'
     ? 'No Content Credentials detected in this image'
-    : provenanceCount
-      ? `${provenanceCount} provenance entries found`
-      : '';
+    : '';
 
   return (
     <div className={`cc-status-card ${presentation.cls}`}>
@@ -480,27 +479,28 @@ export default function InfoPanel({ metadata, imageSrc, onClose, credentialsPend
       aria-hidden={!isVisible}
       inert={isVisible ? undefined : true}
     >
-      {onClose && (
-        <button
-          type="button"
-          className="info-panel-close"
-          onClick={onClose}
-          aria-label="Close image info"
-          title="Close"
-        >
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="3" y1="3" x2="13" y2="13" />
-            <line x1="13" y1="3" x2="3" y2="13" />
-          </svg>
-        </button>
-      )}
-
       {/* 1 — Content Credentials lockup; always rendered so the logo is
-          present whether or not the image carries credentials. */}
+          present whether or not the image carries credentials. The close
+          button shares this flex row so logo and button align on one
+          horizontal axis instead of the button floating above the logo. */}
       <div className="credential-header">
         <a href="https://contentcredentials.org/about/" target="_blank" rel="noopener noreferrer" className="image-credential-link">
           <img src="/assets/content_credentials_logo.svg" alt="Content Credentials" className="image-credential-logo" width="196" height="27" />
         </a>
+        {onClose && (
+          <button
+            type="button"
+            className="info-panel-close"
+            onClick={onClose}
+            aria-label="Close image info"
+            title="Close"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="3" y1="3" x2="13" y2="13" />
+              <line x1="13" y1="3" x2="3" y2="13" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {/* 2 — Status card */}
@@ -522,13 +522,39 @@ export default function InfoPanel({ metadata, imageSrc, onClose, credentialsPend
           {metadata.format && <span className="file-badge">{metadata.format}</span>}
         </div>
         <div className="thumbnail-container">
-          <img
-            className="thumbnail"
-            src={credentials?.thumbnail || cfImageUrl(imageSrc, 320)}
-            alt="Source image thumbnail"
-            loading="lazy"
-            decoding="async"
-          />
+          {(() => {
+            /* While verification is in flight there is no embedded claim
+               thumbnail yet — show a striped placeholder rather than the
+               transformed carousel image, so the panel doesn't paint one
+               image and then jump to a different one when the manifest
+               arrives. Once verification settles (or fails), fall back to
+               the transformed image if no claim thumbnail exists. The
+               placeholder uses the catalogued aspect ratio when known so
+               the swap doesn't reflow the rows below either. */
+            const thumbnailSrc = credentials?.thumbnail || (!credentialsPending ? cfImageUrl(imageSrc, 320) : '');
+            if (thumbnailSrc) {
+              return (
+                <img
+                  className="thumbnail"
+                  src={thumbnailSrc}
+                  alt="Source image thumbnail"
+                  loading="lazy"
+                  decoding="async"
+                />
+              );
+            }
+            const aspect = metadata.width && metadata.height
+              ? `${metadata.width} / ${metadata.height}`
+              : undefined;
+            return (
+              <div
+                className="thumbnail-placeholder"
+                style={aspect ? { aspectRatio: aspect } : undefined}
+                role="img"
+                aria-label="Verifying source image"
+              />
+            );
+          })()}
         </div>
         <div className="info-panel-details overview-rows">
           {dimensions && (

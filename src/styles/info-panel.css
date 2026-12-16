@@ -3,9 +3,14 @@
    A clean, scannable metadata panel for Lightbox and Carousel
    ============================================================================= */
 
-.carousel .carousel-info-panel {
+.carousel-overlay-root .carousel-info-panel {
   position: fixed;
-  top: calc(var(--site-header-height) + 12px);
+  /* A floating overlay card: inset from the viewport top rather than
+     pinned below the site header. The panel portals to document.body
+     and layers above the header (z-index 15 vs 10), so the header menu
+     items it overlaps sit behind its frosted glass instead of painting
+     over the card. */
+  top: 12px;
   /* The panel wraps the bottom button cluster with 1rem of
      breathing room below and to the right. The < i > + nav cluster
      is positioned by `.carousel-controls` at the inner edge of
@@ -57,7 +62,10 @@
      zero padding below the buttons. The 1.5rem matches the
      bottom anchor gap (`bottom: var(--controls-bottom) -
      1.5rem`) so the panel is visually symmetric top-to-bottom. */
-  max-height: calc(100vh - var(--site-header-height) - var(--controls-bottom) - 12px + 1.5rem);
+  /* Matches the anchor span exactly: top inset 12px plus the bottom
+     anchor gap (controls-bottom − 1.5rem) — max-height is a cap, not a
+     second sizing opinion. */
+  max-height: calc(100vh - 12px - var(--controls-bottom) + 1.5rem);
   overflow-y: auto;
   overflow-x: hidden;
   transform: translateX(110%);
@@ -71,7 +79,13 @@
 
   color: #fff;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  z-index: 10;
+  /* The ladder: site header is z-index 10, the carousel controls cluster
+     (which visually floats inside this panel and must stay clickable) is
+     20. The panel slots between them at 15 so it floats above the header
+     menu items it overlaps instead of the header painting over the card;
+     both remain far below the lightbox (10000001) and mobile nav
+     (30000000) takeovers. */
+  z-index: 15;
 
   opacity: 0;
   visibility: hidden;
@@ -98,7 +112,7 @@
     visibility 0s linear 0.6s;
 }
 
-.carousel .carousel-info-panel.is-visible {
+.carousel-overlay-root .carousel-info-panel.is-visible {
   transform: translateX(0);
   opacity: 1;
   visibility: visible;
@@ -115,8 +129,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carousel .carousel-info-panel,
-  .carousel .carousel-info-panel.is-visible {
+  .carousel-overlay-root .carousel-info-panel,
+  .carousel-overlay-root .carousel-info-panel.is-visible {
     transition: none;
   }
 }
@@ -449,7 +463,7 @@
     right: 1.5rem;
     bottom: calc(2rem + 48px + 0.5rem);
     width: 260px;
-    max-height: calc(100vh - var(--site-header-height) - 2rem - 48px - 0.5rem - 12px);
+    max-height: calc(100vh - 12px - 2rem - 48px - 0.5rem - 12px);
     padding: 1rem 1.25rem;
     border-radius: 14px;
     clip-path: none;
@@ -567,24 +581,19 @@
    translucency.
    ============================================================================= */
 
-/* The React panel no longer uses the header row (the close button is a
-   direct child); pin it to the panel's top-right corner instead. Lightbox's
-   JS-built panel keeps its own header and is unaffected. */
-.carousel-info-panel > .info-panel-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 2;
-}
-
 /* -----------------------------------------------------------------------------
    Content Credentials lockup
    The logo asset is black artwork; the panel is dark glass, so invert it.
+   The header is the panel's top row: logo on the left, close button on the
+   right, both vertically centered on one axis. Lightbox's JS-built panel
+   keeps its own header and is unaffected.
    ----------------------------------------------------------------------------- */
 .credential-header {
-  margin: 1.25rem 0 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
 }
 
 .image-credential-link {
@@ -826,6 +835,43 @@
   object-fit: contain;
   background: transparent;
   border-radius: 2px;
+}
+
+/* Striped stand-in painted while the image is being verified — the embedded
+   claim thumbnail only exists once the manifest arrives, and showing the
+   transformed carousel image in the meantime caused a visible content swap.
+   Diagonal stripes slide slowly to read as "in progress"; the component
+   passes the catalogued aspect ratio inline when known so the swap to the
+   real thumbnail doesn't reflow the rows below. */
+.thumbnail-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 220px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.03);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.05) 0,
+    rgba(255, 255, 255, 0.05) 12px,
+    rgba(255, 255, 255, 0.1) 12px,
+    rgba(255, 255, 255, 0.1) 24px
+  );
+  animation: thumbnail-stripes-slide 1.4s linear infinite;
+}
+
+/* 24px of stripe measured along the 45° gradient line is a 33.94px period
+   on the horizontal axis — translating by exactly one period loops the
+   barber-pole slide seamlessly. */
+@keyframes thumbnail-stripes-slide {
+  to {
+    background-position: 33.94px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail-placeholder {
+    animation: none;
+  }
 }
 
 .overview-rows {
