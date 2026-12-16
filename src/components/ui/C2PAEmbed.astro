@@ -18,8 +18,11 @@ const siteKey = import.meta.env.PUBLIC_C2PA_SITE_KEY || '';
         };
         window.C2PAEmbedConfig = {
           key: siteKey,
-          selector: 'img[data-c2pa], .carousel-image, .post-body img, .post-hero img, .album-item img, .notebook-wrapper img, .project-layout img, .datastory-layout img, .code-layout img, .thread-layout img, .timeline-layout img, .photogallery-oneup .gallery-item img, .photogallery-grid .gallery-item img, .about-images img',
+          selector: 'img[data-c2pa], .post-body img, .post-hero img, .album-item img, .notebook-wrapper img, .project-layout img, .datastory-layout img, .code-layout img, .thread-layout img, .timeline-layout img, .photogallery-oneup .gallery-item img, .photogallery-grid .gallery-item img, .about-images img',
           resolveImageUrl: stripTransform,
+          // Carousel images are deliberately absent from the scan selector:
+          // the carousel is a no-interruptions photo viewer, and its info
+          // panel verifies on demand through C2PAEmbed.verify() instead.
           showUnverified: false,
           badge: { position: 'top-right' },
           metadata: true,
