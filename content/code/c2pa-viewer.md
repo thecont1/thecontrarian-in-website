@@ -23,5 +23,4 @@ tags:
   - "exif-metadata"
   - "image-viewer"
 license: NOASSERTION
-order: 7
 ---
