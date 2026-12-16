@@ -1,17 +1,17 @@
 ---
 status: published
-title: "C2PA Viewer"
-description: "Web app to verify C2PA content credentials and view EXIF/IPTC info embedded within an image. We do frontend as well as API call!"
+title: C2PA Viewer
+description: Web app to verify C2PA content credentials and view EXIF/IPTC info embedded within an image. We do frontend as well as API call!
 repoOwner: thecont1
 repoName: c2pa-viewer
 repoEmail: ms@thecontrarian.in
-author: "Mahesh Shantaram"
+author: Mahesh Shantaram
 createdDate: 2026-06-25
-lastUpdated: 2026-07-02
+lastUpdated: 2026-12-16
 repoUrl: "https://github.com/thecont1/c2pa-viewer"
 readmeUrl: "https://raw.githubusercontent.com/thecont1/c2pa-viewer/main/README.md"
 branch: main
-appUrl: "https://c2pa.thecontrarian.in/"
+appUrl: "https://c2pa.creds.im/"
 heroImage: /assets/products/c2pa-viewer.png
 tags:
   - "Python"
@@ -22,6 +22,6 @@ tags:
   - "c2pa"
   - "exif-metadata"
   - "image-viewer"
-license: ""
+license: NOASSERTION
 order: 7
 ---
