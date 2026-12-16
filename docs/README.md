@@ -107,7 +107,7 @@ Personal website for Mahesh Shantaram (thecontrarian.in) — a documentary photo
   - `SiteHeader`: 100
   - `ContentsToggle` Sidebar: 500
   - `SiteFooter`: 2000 (Ensures visibility over sliding panels)
-  - `C2PAOverlay`: 20000
+  - `C2PA embed overlay`: 2147483001
 - **Layout system**: `src/layouts/` for page templates
 
 ## Data Science Integration
@@ -152,7 +152,7 @@ Lighthouse-driven optimisation pass targeting Core Web Vitals on the homepage.
 
 - **Static files**: FTP to BigRock India hosting via `deploy.sh`
 - **Image library**: Cloudflare R2 CDN (`library.thecontrarian.in`)
-- **Cloudflare Worker**: `image-wrapper.js` routes image requests (lightbox HTML for direct visits, raw proxy for same-origin)
+- **Cloudflare Worker**: `image-wrapper.js` routes image requests (hosted c2pa.creds.im viewer redirect for document visits, raw proxy for image fetches)
 - **Build**: `bun run build` (Astro static output to `./dist/`)
 - **Deploy command**: `uv run ./deploy.sh --skip-r2` (skip R2 sync for code-only deploys)
 - **GitHub**: commits for version control record; `.github/workflows/astro.yml` available for CI/CD but not the primary deploy path

@@ -143,7 +143,7 @@ bun run deploy           # Full deployment: R2 sync + build + FTP upload
   - `SiteHeader`: 100
   - `ContentsToggle` Sidebar: 500
   - `SiteFooter`: 2000 (Ensures visibility over sliding panels)
-  - `C2PAOverlay`: 20000
+  - `C2PA embed overlay`: 2147483001
 - **Layout system**: `src/layouts/` for page templates
 
 ## Data Science Integration
