@@ -75,7 +75,14 @@
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  padding: 1.25rem 1.5rem 1.5rem;
+  /* Bottom padding reserves the zone the fixed controls cluster
+     intrudes into the panel: the buttons reach controls-hit + 1.5rem
+     above the panel's bottom edge by construction, plus headroom for
+     the 6px bob and a visual gap. Without the reserve, scrolled content
+     comes to rest underneath the buttons and the text collides with
+     the glyphs — the cluster should read as floating beside the
+     content, never on top of it. */
+  padding: 1.25rem 1.5rem calc(var(--controls-hit) + 1.5rem + 20px);
 
   color: #fff;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -827,22 +834,29 @@
   background: transparent;
 }
 
+/* Thumbnail and placeholder share one geometry contract: width 100% with
+   the catalogued aspect ratio passed inline, capped at 220px. Because both
+   boxes resolve to identical dimensions — the claim thumbnail is the same
+   image scaled, so its intrinsic ratio matches the catalogued one — the
+   verification swap cannot reflow the rows below. When the cap bites, both
+   boxes are exactly 220px tall and object-fit contain letterboxes the
+   image inside the same frame the placeholder painted. */
 .thumbnail {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 3;
   max-height: 220px;
   object-fit: contain;
   background: transparent;
   border-radius: 2px;
 }
 
-/* Striped stand-in painted while the image is being verified — the embedded
-   claim thumbnail only exists once the manifest arrives, and showing the
-   transformed carousel image in the meantime caused a visible content swap.
-   Diagonal stripes slide slowly to read as "in progress"; the component
-   passes the catalogued aspect ratio inline when known so the swap to the
-   real thumbnail doesn't reflow the rows below. */
+/* Static striped stand-in painted while the image is being verified — the
+   embedded claim thumbnail only exists once the manifest arrives, and
+   showing the transformed carousel image in the meantime caused a visible
+   content swap. The stripes deliberately do not animate: the barber-pole
+   period is irrational in device pixels, so any loop visibly jumps. */
 .thumbnail-placeholder {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -856,22 +870,6 @@
     rgba(255, 255, 255, 0.1) 12px,
     rgba(255, 255, 255, 0.1) 24px
   );
-  animation: thumbnail-stripes-slide 1.4s linear infinite;
-}
-
-/* 24px of stripe measured along the 45° gradient line is a 33.94px period
-   on the horizontal axis — translating by exactly one period loops the
-   barber-pole slide seamlessly. */
-@keyframes thumbnail-stripes-slide {
-  to {
-    background-position: 33.94px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thumbnail-placeholder {
-    animation: none;
-  }
 }
 
 .overview-rows {

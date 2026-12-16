@@ -50,12 +50,18 @@ body {
   --controls-bottom: 3rem;
   --caption-bottom: 0.85rem;
   --controls-hit: 56px;
-  --controls-icon: 50px;
+  --controls-icon: 34px;
   --controls-stroke: 3.25px;
-  --controls-shadow: 0 10px 24px rgba(0,0,0,0.0);
-  --controls-sphere-bg: rgba(255, 255, 255, 0.0);
-  --controls-sphere-border: rgba(255, 255, 255, 0.8);
-  --controls-glyph: rgba(255, 255, 255, 0.8);
+  /* Crystal glass chips: a whisper of white over a strong blur so panel
+     content scrolling behind them diffuses into legible frost instead
+     of colliding with the glyphs. The inset top highlight is the crystal
+     refraction edge; the outer shadow lifts them off the glass panel. */
+  --controls-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --controls-sphere-bg: rgba(255, 255, 255, 0.12);
+  --controls-sphere-border: rgba(255, 255, 255, 0.32);
+  --controls-glyph: rgba(255, 255, 255, 0.92);
 
   /* Mobile-First Responsive Variables */
   --spacing-xs: 0.5rem;

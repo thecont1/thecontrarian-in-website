@@ -528,28 +528,31 @@ export default function InfoPanel({ metadata, imageSrc, onClose, credentialsPend
                transformed carousel image, so the panel doesn't paint one
                image and then jump to a different one when the manifest
                arrives. Once verification settles (or fails), fall back to
-               the transformed image if no claim thumbnail exists. The
-               placeholder uses the catalogued aspect ratio when known so
-               the swap doesn't reflow the rows below either. */
+               the transformed image if no claim thumbnail exists. Both
+               states carry the catalogued aspect ratio inline, so the box
+               never changes size across the swap — the rows below are
+               frozen in place from the first paint. */
             const thumbnailSrc = credentials?.thumbnail || (!credentialsPending ? cfImageUrl(imageSrc, 320) : '');
+            const aspect = metadata.width && metadata.height
+              ? `${metadata.width} / ${metadata.height}`
+              : undefined;
+            const aspectStyle = aspect ? { aspectRatio: aspect } : undefined;
             if (thumbnailSrc) {
               return (
                 <img
                   className="thumbnail"
                   src={thumbnailSrc}
+                  style={aspectStyle}
                   alt="Source image thumbnail"
                   loading="lazy"
                   decoding="async"
                 />
               );
             }
-            const aspect = metadata.width && metadata.height
-              ? `${metadata.width} / ${metadata.height}`
-              : undefined;
             return (
               <div
                 className="thumbnail-placeholder"
-                style={aspect ? { aspectRatio: aspect } : undefined}
+                style={aspectStyle}
                 role="img"
                 aria-label="Verifying source image"
               />

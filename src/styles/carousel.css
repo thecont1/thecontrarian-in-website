@@ -167,11 +167,13 @@
   justify-content: center;
   cursor: pointer;
   border-radius: 999px;
-  border: 3px solid var(--controls-sphere-border);
+  border: 1.5px solid var(--controls-sphere-border);
   background: var(--controls-sphere-bg);
   box-shadow: var(--controls-shadow);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  /* saturate() is what makes the blur read as crystal rather than fog —
+     the colors behind the chip stay alive instead of washing to gray. */
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
   animation: carousel-bob 2.6s ease-in-out infinite;
   color: var(--controls-glyph);
   outline: none;
@@ -245,7 +247,10 @@
   line-height: 1;
   font-weight: 800;
   color: var(--controls-glyph);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  /* A white glyph over diffused content needs a dark contact shadow to
+     stay crisp; the previous white shadow was invisible on the glyph
+     itself and did nothing for separation. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   transition: transform 160ms ease, opacity 160ms ease;
 }
 
