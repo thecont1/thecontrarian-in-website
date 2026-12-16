@@ -6,7 +6,7 @@ import HomeProjects from "../components/home/Projects.astro";
 import HomeAbout from "../components/home/About.astro";
 import C2PAEmbed from "../components/ui/C2PAEmbed.astro";
 import { CAROUSEL_IMAGES } from "../data/carousel";
-import { cfImageUrl } from "../utils/api";
+import { cdnImageUrl } from "../utils/api";
 import { AUTHOR } from "../data/author";
 import { getImageCaption } from "../utils/exif";
 import { getImageMetadataServer } from "../utils/verify.server";
@@ -99,7 +99,7 @@ const personJsonLd = {
       <link
         rel="preload"
         as="image"
-        href={cfImageUrl(img.src, 1920)}
+        href={cdnImageUrl(img.src)}
         fetchpriority="high"
       />
     ))}

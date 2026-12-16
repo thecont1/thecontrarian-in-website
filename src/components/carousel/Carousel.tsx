@@ -1,7 +1,7 @@
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CaptionToggle from "./CaptionToggle.js";
-import { cfImageUrl } from "../../utils/api.js";
+import { cdnImageUrl } from "../../utils/api.js";
 import { getImageMetadataClient } from "../../utils/verify.client.js";
 import type { ImageMetadata } from "../../utils/verify-result.js";
 const InfoPanel = lazy(() => import("./InfoPanel.js"));
@@ -268,7 +268,7 @@ export default function Carousel({ images }: { images: Image[] }) {
       if (cancelled) return;
       images.forEach((img, i) => {
         if (i === 0 || !img?.src || i >= GREEDY_COUNT) return;
-        const url = cfImageUrl(img.src, 1920);
+        const url = cdnImageUrl(img.src);
         const el = new Image();
         el.decoding = "async";
         const settle = () => {
@@ -401,7 +401,7 @@ export default function Carousel({ images }: { images: Image[] }) {
               }}
             >
               <img
-                src={revealed[i] ? cfImageUrl(img.src, 1920) : placeholderSvg(img.width || img.metadata?.width || 2560, img.height || img.metadata?.height || 1920)}
+                src={revealed[i] ? cdnImageUrl(img.src) : placeholderSvg(img.width || img.metadata?.width || 2560, img.height || img.metadata?.height || 1920)}
                 alt={img.alt || img.caption || img.metadata?.iptc?.description || img.metadata?.photography?.description || ""}
                 className="carousel-image"
                 width={img.width || img.metadata?.width || undefined}

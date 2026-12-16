@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cfImageUrl, resolveImageUri } from "../../utils/api.js";
+import { cdnImageUrl, resolveImageUri } from "../../utils/api.js";
 import type { CredentialsInfo, ImageMetadata, ProvenanceEntry } from "../../utils/verify-result.js";
 
 type Props = {
@@ -544,14 +544,14 @@ export default function InfoPanel({ metadata, imageSrc, onClose, credentialsPend
           {(() => {
             /* While verification is in flight there is no embedded claim
                thumbnail yet — show a striped placeholder rather than the
-               transformed carousel image, so the panel doesn't paint one
+               carousel image, so the panel doesn't paint one
                image and then jump to a different one when the manifest
                arrives. Once verification settles (or fails), fall back to
-               the transformed image if no claim thumbnail exists. Both
+               the image itself if no claim thumbnail exists. Both
                states carry the catalogued aspect ratio inline, so the box
                never changes size across the swap — the rows below are
                frozen in place from the first paint. */
-            const thumbnailSrc = credentials?.thumbnail || (!credentialsPending ? cfImageUrl(imageSrc, 320) : '');
+            const thumbnailSrc = credentials?.thumbnail || (!credentialsPending ? cdnImageUrl(imageSrc) : '');
             const aspect = metadata.width && metadata.height
               ? `${metadata.width} / ${metadata.height}`
               : undefined;

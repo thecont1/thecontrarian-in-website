@@ -83,15 +83,16 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
     assert.equal(raw.status, 200);
     assert.equal(raw.headers.get('content-type'), 'image/jpeg');
 
+    // Transformation params are deliberately ignored — transforms are
+    // disabled, so a URL carrying w/q/f must serve the original bytes.
     const transformed = await worker.fetch(request('https://library.thecontrarian.in/originals/photo.jpg?w=640&q=75&f=webp', {
       'Sec-Fetch-Dest': 'image',
       Accept: 'image/webp',
     }), env, ctx);
     assert.equal(transformed.status, 200);
-    assert.equal(transformed.headers.get('content-type'), 'image/webp');
-    assert.equal(await transformed.text(), 'transformed-image-bytes');
-    assert.ok(fetchCalls.some((url) => url.includes('raw=1')));
-    assert.ok(transformCalls.some((img) => img.width === 640 && img.quality === 75 && img.format === 'webp' && img.metadata === 'keep'));
+    assert.equal(transformed.headers.get('content-type'), 'image/jpeg');
+    assert.equal(await transformed.text(), 'raw-image-bytes');
+    assert.equal(transformCalls.length, 0);
 
     const verificationFetch = await worker.fetch(request('https://library.thecontrarian.in/originals/photo.jpg', {
       Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
@@ -124,7 +125,9 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
 
     const retired = await worker.fetch(request('https://library.thecontrarian.in/api/c2pa_mini?uri=x'), env, ctx);
     assert.equal(retired.status, 404);
-    assert.equal(bucketCalls.length, 3);
+    // Four R2 hits: the plain image fetch, raw=1, the w/q/f-carrying URL
+    // (now served untransformed), and the accept-header image fetch.
+    assert.equal(bucketCalls.length, 4);
     assert.equal(fetchCalls.filter((url) => url.startsWith('https://c2pa.creds.im/v1/verify')).length, 2);
   } finally {
     globalThis.fetch = previousFetch;

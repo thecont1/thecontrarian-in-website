@@ -2,7 +2,7 @@
  * Cloudflare Worker: Image Wrapper
  *
  * Routes library image requests:
- *   - image and raw requests       -> R2 bytes (optionally Cloudflare-transformed)
+ *   - image and raw requests       -> R2 bytes (image transformations disabled)
  *   - document navigations         -> OG metadata shell redirecting to c2pa.creds.im/app/
  *
  * C2PA verification is server-only via env.C2PA_API_KEY. No browser-facing
@@ -31,7 +31,6 @@ const MIME_BY_EXT = {
   tiff: "image/tiff",
 };
 
-const ALLOWED_FORMATS = new Set(["auto", "webp", "avif", "jpeg", "png"]);
 const ogInflight = new Map();
 
 function refererHost(request) {
@@ -73,57 +72,6 @@ function escHtml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function validateTransformParams({ w, q, f }) {
-  const width = Math.min(Math.max(parseInt(w, 10) || 0, 1), 4096);
-  const quality = Math.min(Math.max(parseInt(q, 10) || 85, 1), 100);
-  const format = ALLOWED_FORMATS.has(f) ? f : "auto";
-  return { width, quality, format };
-}
-
-async function proxyTransformedImage(request, r2Key, env, params) {
-  const { width, quality, format } = validateTransformParams(params);
-  try {
-    const originUrl = new URL(request.url);
-    // cf.image transforms the subrequest response at the edge. The inner
-    // fetch carries raw=1 so it terminates at R2 bytes in a single nested
-    // invocation instead of re-entering this transform path. The legacy
-    // /cdn-cgi/image/ URL subrequest was itself intercepted by this worker
-    // (Cloudflare rejects it with 9524), so every transform silently fell
-    // back to the multi-megabyte original.
-    originUrl.search = "raw=1";
-    const headers = new Headers();
-    const accept = request.headers.get("Accept");
-    if (accept) headers.set("Accept", accept);
-    const response = await fetch(originUrl.toString(), {
-      headers,
-      cf: {
-        image: {
-          width,
-          quality,
-          format,
-          // keep preserves EXIF; with the zone's transformations_c2pa
-          // setting on, Cloudflare also carries the embedded Content
-          // Credentials into the derivative and appends a signed
-          // transformation action to its provenance.
-          metadata: "keep",
-        },
-      },
-    });
-    const contentType = response.headers.get("Content-Type") || "";
-    if (response.ok && contentType.startsWith("image/")) {
-      const outHeaders = new Headers(response.headers);
-      outHeaders.set("Vary", "Accept, Sec-Fetch-Dest");
-      outHeaders.set("Cache-Control", "public, max-age=604800");
-      outHeaders.set("Access-Control-Allow-Origin", "*");
-      outHeaders.set("Cross-Origin-Resource-Policy", "cross-origin");
-      return new Response(response.body, { status: 200, headers: outHeaders });
-    }
-  } catch (error) {
-    console.error(`[image-wrapper] Image transformation failed for ${r2Key}:`, error);
-  }
-  return proxyRawImage(r2Key, env);
 }
 
 async function proxyRawImage(path, env) {
@@ -293,7 +241,6 @@ export default {
       return new Response("Not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
 
-    // Cloudflare reserves /cdn-cgi/* for image transformation subrequests.
     let imagePath = "";
     let isOriginals = false;
     if (pathname.startsWith("/library/originals/")) {
@@ -335,14 +282,8 @@ export default {
       const imageFetch = destination === "image";
       const acceptsImage = (request.headers.get("Accept") || "").startsWith("image/");
       if (isAllowedReferer(request) || selfReferer || imageFetch || acceptsImage) {
-        const width = url.searchParams.get("w");
-        if (width) {
-          return proxyTransformedImage(request, r2Key, env, {
-            w: width,
-            q: url.searchParams.get("q") || "85",
-            f: url.searchParams.get("f") || "auto",
-          });
-        }
+        // Transformation params (w/q/f) are intentionally ignored: transforms
+        // are disabled, so image fetches always serve the original bytes.
         return proxyRawImage(r2Key, env);
       }
     }

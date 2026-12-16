@@ -1,17 +1,18 @@
 const CF_IMAGE_CDN = 'https://library.thecontrarian.in';
 
 /**
- * Build a Cloudflare Image Transformation URL.
- * Routes through the Worker at library.thecontrarian.in so that:
- *  - <img> fetches get optimised WebP/AVIF via cf.image (Worker proxies to /cdn-cgi/image/)
- *  - "Open Image in New Tab" (document navigations) hit the Worker → hosted C2PA viewer
- * Query-param format avoids /cdn-cgi/image/ paths which Workers cannot intercept.
+ * Build the absolute CDN URL for a library image. Image transformations are
+ * deliberately disabled — the derivatives cost more in embedded-credential
+ * weight and moving parts than they save for a low-traffic portfolio, so the
+ * worker serves originals and this helper only resolves paths. It is still
+ * worth routing through the CDN host directly rather than the root-relative
+ * /library/ path, which would cost a redirect hop per image.
  */
-export function cfImageUrl(src: string, width: number, quality = 85): string {
+export function cdnImageUrl(src: string): string {
   const path = src.startsWith('/library/')
     ? src.slice('/library/'.length)
     : src.replace(/^\//, '');
-  return `${CF_IMAGE_CDN}/${path}?w=${width}&q=${quality}&f=auto`;
+  return `${CF_IMAGE_CDN}/${path}`;
 }
 
 /**
