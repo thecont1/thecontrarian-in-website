@@ -448,7 +448,7 @@ export default function Carousel({ images }: { images: Image[] }) {
                 metadata={metadata}
                 imageSrc={currentImage.src}
                 onClose={onToggleInfo}
-                credentialsPending={!metadata.credentials && verifyStateBySrc[currentImage.src] === 'pending'}
+                credentialsPending={!metadata.credentials && verifyStateBySrc[currentImage.src] !== 'error'}
                 isVisible={showInfo}
               />
             </Suspense>

@@ -229,8 +229,27 @@ const StatusCard = ({ credentials, pending }: { credentials?: CredentialsInfo; p
   );
 };
 
-const DigitalSourceCard = ({ credentials }: { credentials?: CredentialsInfo }) => {
-  if (!credentials?.digitalSource) return null;
+const DigitalSourceCard = ({ credentials, pending }: { credentials?: CredentialsInfo; pending?: boolean }) => {
+  if (!credentials?.digitalSource) {
+    /* While verification is in flight the digital source is unknown, but the
+       row's geometry is not — it is always the same single-line card. Render
+       the shell with a static striped bar where the value will land so the
+       sections below never move when the data arrives. Once verification
+       settles without a digital source (unsigned images), the row is simply
+       absent — there is nothing to disclose. */
+    if (!pending) return null;
+    return (
+      <div className="cc-status-card digital-source-card cc-status-pending">
+        <div className="cc-status-header">
+          <div className="cc-status-icon" aria-hidden="true" />
+          <div className="cc-status-title">
+            <span className="cc-status-label">Digital Source</span>
+            <span className="cc-status-value"><span className="cc-skeleton-bar" /></span>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const isAi = credentials.digitalSourceCode === 'trainedAlgorithmicMedia' || credentials.digitalSourceCode === 'algorithmicallyEnhanced';
   return (
     <div className={`cc-status-card digital-source-card ${isAi ? 'ai-generated' : 'verified'}`}>
@@ -509,9 +528,9 @@ export default function InfoPanel({ metadata, imageSrc, onClose, credentialsPend
       </div>
 
       {/* 3 — Digital Source */}
-      {credentials?.digitalSource && (
+      {(credentialsPending || credentials?.digitalSource) && (
         <div className="info-panel-section digital-source-section">
-          <DigitalSourceCard credentials={credentials} />
+          <DigitalSourceCard credentials={credentials} pending={credentialsPending} />
         </div>
       )}
 

@@ -796,6 +796,27 @@
   color: #fcd34d;
 }
 
+/* Skeleton bar standing in for the digital-source value while verification
+   is in flight. Static stripes — same language as the thumbnail placeholder,
+   and deliberately unanimated for the same reason. Sized in ch/em so the
+   pending line box is metrically identical to the loaded single-line value,
+   which is what keeps the sections below frozen. */
+.cc-skeleton-bar {
+  display: inline-block;
+  width: 15ch;
+  height: 0.85em;
+  border-radius: 3px;
+  vertical-align: -0.08em;
+  background-color: rgba(255, 255, 255, 0.04);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.05) 0,
+    rgba(255, 255, 255, 0.05) 8px,
+    rgba(255, 255, 255, 0.1) 8px,
+    rgba(255, 255, 255, 0.1) 16px
+  );
+}
+
 /* -----------------------------------------------------------------------------
    Source Image overview — thumbnail has no backing surface; the image
    sits directly on the panel glass, as in the verifier.
