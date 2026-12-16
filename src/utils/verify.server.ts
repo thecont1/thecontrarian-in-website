@@ -130,6 +130,12 @@ export async function getImageMetadataServer(imagePath: string): Promise<ImageMe
       const result = await response.json() as VerifyResult;
       const metadata = normalizeVerifyResult(result, url);
       if (metadata) {
+        // Build-time metadata is serialized into every page's HTML, so it
+        // must stay small and descriptive. Content Credentials — the trust
+        // verdict, provenance feed, and creator assertion — are stripped:
+        // trust is verified live in the browser when the reader opens the
+        // info panel, never baked into a static build.
+        delete metadata.credentials;
         memoryCache.set(cacheKey, metadata);
         await persistCache();
       }
