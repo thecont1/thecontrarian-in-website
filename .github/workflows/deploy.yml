@@ -42,6 +42,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INTERNAL_RENDER_KEY: ${{ secrets.INTERNAL_RENDER_KEY }}
+          CREDS_API_KEY: ${{ secrets.CREDS_API_KEY }}
+          PUBLIC_C2PA_SITE_KEY: ${{ vars.PUBLIC_C2PA_SITE_KEY }}
 
       - name: Copy remote-only files
         run: |
@@ -62,6 +64,9 @@ jobs:
       contents: read
       deployments: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
@@ -74,6 +79,14 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=thecontrarian
+
+      - name: Deploy image wrapper worker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config scripts/workers/wrangler.toml
 
       - name: Purge Cloudflare edge cache
         run: |

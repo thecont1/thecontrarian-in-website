@@ -42,6 +42,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INTERNAL_RENDER_KEY: ${{ secrets.INTERNAL_RENDER_KEY }}
+          CREDS_API_KEY: ${{ secrets.CREDS_API_KEY }}
+          PUBLIC_C2PA_SITE_KEY: ${{ vars.PUBLIC_C2PA_SITE_KEY }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
