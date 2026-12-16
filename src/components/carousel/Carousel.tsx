@@ -240,6 +240,26 @@ export default function Carousel({ images }: { images: Image[] }) {
     return () => window.clearTimeout(timer);
   }, [userTookControl, showInfo, images.length, index]);
 
+  // Click-outside dismisses the open info panel; closing flips showInfo,
+  // which the autoplay effect above reads as permission to resume the
+  // show. Two deliberate exclusions: the controls cluster (the arrows and
+  // the i toggle are navigation, not dismissal) and the panel itself.
+  // `click` rather than `pointerdown` so a swipe-drag across the carousel —
+  // which never produces a click — doesn't dismiss the panel as a side
+  // effect of navigating.
+  useEffect(() => {
+    if (!showInfo) return;
+    const onClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('.carousel-info-panel')) return;
+      if (target.closest('.carousel-controls')) return;
+      setShowInfo(false);
+    };
+    document.addEventListener('click', onClickOutside);
+    return () => document.removeEventListener('click', onClickOutside);
+  }, [showInfo]);
+
   useEffect(() => {
     if (images.length < 2) return;
     let cancelled = false;
