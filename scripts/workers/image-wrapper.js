@@ -86,12 +86,31 @@ async function proxyTransformedImage(request, r2Key, env, params) {
   const { width, quality, format } = validateTransformParams(params);
   try {
     const originUrl = new URL(request.url);
-    originUrl.search = "";
-    originUrl.pathname = `/cdn-cgi/image/width=${width},quality=${quality},format=${format}${originUrl.pathname}`;
+    // cf.image transforms the subrequest response at the edge. The inner
+    // fetch carries raw=1 so it terminates at R2 bytes in a single nested
+    // invocation instead of re-entering this transform path. The legacy
+    // /cdn-cgi/image/ URL subrequest was itself intercepted by this worker
+    // (Cloudflare rejects it with 9524), so every transform silently fell
+    // back to the multi-megabyte original.
+    originUrl.search = "raw=1";
     const headers = new Headers();
     const accept = request.headers.get("Accept");
     if (accept) headers.set("Accept", accept);
-    const response = await fetch(originUrl.toString(), { headers });
+    const response = await fetch(originUrl.toString(), {
+      headers,
+      cf: {
+        image: {
+          width,
+          quality,
+          format,
+          // keep preserves EXIF; with the zone's transformations_c2pa
+          // setting on, Cloudflare also carries the embedded Content
+          // Credentials into the derivative and appends a signed
+          // transformation action to its provenance.
+          metadata: "keep",
+        },
+      },
+    });
     const contentType = response.headers.get("Content-Type") || "";
     if (response.ok && contentType.startsWith("image/")) {
       const outHeaders = new Headers(response.headers);

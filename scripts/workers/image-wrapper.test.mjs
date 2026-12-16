@@ -40,13 +40,15 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
       },
     },
   };
-  globalThis.fetch = async (input) => {
+  const transformCalls = [];
+  globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
     fetchCalls.push(url.href);
     if (url.origin === 'https://c2pa.creds.im') {
       return new Response(JSON.stringify(verifyResult), { headers: { 'content-type': 'application/json' } });
     }
-    if (url.pathname.startsWith('/cdn-cgi/image/')) {
+    if (url.searchParams.get('raw') === '1' && init?.cf?.image) {
+      transformCalls.push(init.cf.image);
       return new Response('transformed-image-bytes', { headers: { 'content-type': 'image/webp' } });
     }
     throw new Error(`Unexpected worker subrequest: ${url.href}`);
@@ -88,7 +90,8 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
     assert.equal(transformed.status, 200);
     assert.equal(transformed.headers.get('content-type'), 'image/webp');
     assert.equal(await transformed.text(), 'transformed-image-bytes');
-    assert.ok(fetchCalls.some((url) => url.includes('/cdn-cgi/image/width=640,quality=75,format=webp/')));
+    assert.ok(fetchCalls.some((url) => url.includes('raw=1')));
+    assert.ok(transformCalls.some((img) => img.width === 640 && img.quality === 75 && img.format === 'webp' && img.metadata === 'keep'));
 
     const verificationFetch = await worker.fetch(request('https://library.thecontrarian.in/originals/photo.jpg', {
       Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
