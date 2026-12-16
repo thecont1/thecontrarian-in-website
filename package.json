@@ -22,7 +22,8 @@
     "r2:upload": "bash scripts/upload_to_r2.sh",
     "render:notebooks": "python scripts/render_notebook.py",
     "build:scrolly": "node scripts/build_scrolly.mjs",
-    "test": "echo 'No tests configured'"
+    "test": "echo 'No tests configured'",
+    "test:worker": "node --test scripts/workers/image-wrapper.test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.2",
