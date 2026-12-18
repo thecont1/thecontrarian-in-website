@@ -1,70 +1,40 @@
 <p class="hero-statement">
-The World of Mahesh Shantaram. Documentary Photographer and Data Scientist for the Public Good.
+  <span class="hero-statement-text">The World of Mahesh Shantaram. Documentary Photographer and Data Scientist for the Public Good.</span>
 </p>
 
 <script is:inline>
-  (function() {
+  (() => {
+    const el = document.querySelector('.hero-statement');
+    const text = el?.querySelector('.hero-statement-text');
+    if (!el || !text) return;
+
+    const range = document.createRange();
+    range.selectNodeContents(text);
+
     function fitHeroStatement() {
-      var el = document.querySelector('.hero-statement');
-      if (!el) return;
+      const style = getComputedStyle(el);
+      const availableHeight = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      let minSize = 1;
+      let maxSize = 400;
 
-      var text = el.textContent || '';
-      var style = getComputedStyle(el);
-      var paddingTop = parseFloat(style.paddingTop);
-      var paddingBottom = parseFloat(style.paddingBottom);
-      var paddingLeft = parseFloat(style.paddingLeft);
-      var paddingRight = parseFloat(style.paddingRight);
-
-      var availableWidth = window.innerWidth - paddingLeft - paddingRight;
-      var availableHeight = window.innerHeight - paddingTop - paddingBottom;
-
-      // Measurement div mirrors the real element's wrapping rules
-      // (no mid-word breaks, no auto-hyphens) so the binary search
-      // finds a font size that fits with whole words only.
-      var measure = document.createElement('div');
-      measure.style.cssText =
-        'position:absolute;visibility:hidden;white-space:pre-wrap;' +
-        'overflow-wrap:normal;word-break:normal;hyphens:manual;' +
-        'font-family:"DM Sans",sans-serif;font-weight:700;text-align:center;' +
-        'width:' + availableWidth + 'px;line-height:0.92';
-      measure.textContent = text;
-      document.body.appendChild(measure);
-
-      var minSize = 10;
-      var maxSize = 400;
-      var optimalSize = minSize;
-
-      while (maxSize - minSize > 1) {
-        var testSize = Math.floor((minSize + maxSize) / 2);
-        measure.style.fontSize = testSize + 'px';
-
-        if (measure.scrollHeight <= availableHeight) {
-          optimalSize = testSize;
-          minSize = testSize;
+      while (maxSize - minSize > 0.25) {
+        const size = (minSize + maxSize) / 2;
+        el.style.setProperty('--hero-font-size', `${size / rootSize}rem`);
+        const bounds = range.getBoundingClientRect();
+        if (text.scrollWidth <= text.clientWidth &&
+          text.getBoundingClientRect().height <= availableHeight - 4 && bounds.height <= availableHeight - 4) {
+          minSize = size;
         } else {
-          maxSize = testSize;
+          maxSize = size;
         }
       }
 
-      document.body.removeChild(measure);
-
-      el.style.setProperty('--hero-font-size', optimalSize + 'px');
-      el.style.setProperty('--hero-line-height', '0.92');
+      el.style.setProperty('--hero-font-size', `${minSize / rootSize}rem`);
     }
 
     fitHeroStatement();
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitHeroStatement);
-    }
-
-    var resizeTimer;
-    window.addEventListener('resize', function() {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(fitHeroStatement, 150);
-    });
-    window.addEventListener('orientationchange', function() {
-      setTimeout(fitHeroStatement, 100);
-    });
+    document.fonts.ready.then(fitHeroStatement);
+    new ResizeObserver(fitHeroStatement).observe(el);
   })();
 </script>

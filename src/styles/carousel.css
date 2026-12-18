@@ -433,13 +433,8 @@ body.controls-visible .carousel-controls {
   font-family: "DM Sans", sans-serif;
   font-size: var(--hero-font-size, 10vw); /* Dynamic font size set by JS */
   font-weight: 700;
-  line-height: var(--hero-line-height, 0.9);
+  line-height: 0.92;
   text-align: center;
-  /* `text-wrap: balance` distributes text evenly across lines without
-     breaking words mid-word. `overflow-wrap: normal` (explicit) plus
-     `word-break: normal` (default) and `hyphens: manual` (default) all
-     enforce: words must never break. If a single word is wider than the
-     container, it overflows visibly rather than being cut. */
   text-wrap: balance;
   overflow-wrap: normal;
   word-break: normal;
@@ -465,13 +460,16 @@ body.controls-visible .carousel-controls {
 
   pointer-events: none;
   backdrop-filter: blur(10px);
-  height: 100vh;
-  max-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   box-sizing: border-box;
-
-  /* Ensure text doesn't overflow visually, but allow normal word
-     breaks (never mid-word). */
   overflow: hidden;
+}
+
+.hero-statement-text {
+  display: block;
+  width: calc(100% - 4px);
+  min-width: 0;
 }
 
 /* Mobile-specific hero statement optimizations */
