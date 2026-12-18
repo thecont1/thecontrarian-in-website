@@ -4,8 +4,6 @@ import SiteFooter from "../components/SiteFooter.astro";
 import HomeHero from "../components/home/Hero.astro";
 import HomeProjects from "../components/home/Projects.astro";
 import HomeAbout from "../components/home/About.astro";
-import HomeCommissioning from "../components/home/Commissioning.astro";
-import HomeFAQ from "../components/home/FAQ.astro";
 import C2PAEmbed from "../components/ui/C2PAEmbed.astro";
 import { CAROUSEL_IMAGES } from "../data/carousel";
 import { cdnImageUrl } from "../utils/api";
@@ -139,15 +137,11 @@ const personJsonLd = {
       <nav class="page-jumps" aria-label="On this page">
         <a href="#projects">The Projects</a>
         <a href="#about">About Me</a>
-        <a href="#commissioning">Commissioning</a>
-        <a href="#faq">FAQ</a>
         <a href="#contact">Get in Touch</a>
       </nav>
 
       <HomeProjects />
       <HomeAbout />
-      <HomeCommissioning />
-      <HomeFAQ />
 
       <section id="contact" class="contact-section">
         <header class="projects-header">

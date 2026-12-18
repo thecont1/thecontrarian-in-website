@@ -55,7 +55,7 @@ gap: 1.5rem;
 }
 
 /* ======================================================
-   HOMEPAGE: jump links, overview, FAQ, commissioning,
+   HOMEPAGE: jump links, overview,
    contact details, card dates, last-updated
    ====================================================== */
 
@@ -107,107 +107,6 @@ h2.projects-label {
   color: var(--muted-2);
 }
 
-.faq-section,
-.commissioning-section {
-  padding: 3rem var(--section-pad-inline, 6vw);
-}
-
-.faq-list {
-  max-width: 72ch;
-}
-
-.faq-item {
-  border-bottom: 1px solid var(--hairline);
-}
-
-.faq-item summary {
-  cursor: pointer;
-  padding: 1rem 0;
-  font-family: "Fraunces", serif;
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--ink);
-  list-style: none;
-  position: relative;
-  padding-right: 2rem;
-}
-
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-item summary::after {
-  content: "+";
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted-2);
-  font-family: "Inter", sans-serif;
-  font-weight: 400;
-}
-
-.faq-item[open] summary::after {
-  content: "\2212";
-}
-
-.faq-item p {
-  margin: 0 0 1.25rem;
-  font-family: "Inter", sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.65;
-  color: var(--muted);
-  max-width: 64ch;
-}
-
-.commissioning-body {
-  max-width: 72ch;
-  font-family: "Inter", sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.commissioning-body h3 {
-  font-family: "Fraunces", serif;
-  font-size: 1.4rem;
-  font-weight: 600;
-  color: var(--ink);
-  margin: 2rem 0 0.75rem;
-}
-
-.commissioning-body a {
-  color: var(--ink);
-}
-
-.commissioning-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1rem;
-  margin: 0.5rem 0 1rem;
-}
-
-.commissioning-table th,
-.commissioning-table td {
-  text-align: left;
-  padding: 0.7rem 0.9rem;
-  border-bottom: 1px solid var(--hairline);
-  vertical-align: top;
-}
-
-.commissioning-table th {
-  font-family: "Inter", sans-serif;
-  font-weight: 600;
-  color: var(--ink);
-  border-bottom: 2px solid var(--ink);
-}
-
-.commissioning-table td:first-child {
-  color: var(--ink);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 .contact-lines {
   font-family: "Inter", sans-serif;
   font-size: 1.15rem;
@@ -224,14 +123,4 @@ h2.projects-label {
   font-family: "Inter", sans-serif;
   font-size: 0.85rem;
   color: var(--muted-2);
-}
-
-@media (max-width: 768px) {
-  .commissioning-table td:first-child {
-    white-space: normal;
-  }
-
-  .faq-item summary {
-    font-size: 1.15rem;
-  }
 }

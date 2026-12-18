@@ -92,16 +92,6 @@ Mahesh Shantaram is a Bangalore-based data scientist working in the public inter
 - [SoLExS Solar Flare Explorer](https://thecontrarian.in/datastory/aditya-L1-solar-explorer)
 - [The R³S² Metric](https://thecontrarian.in/datastory/rolling-relative-route-scoring-system)
 
-## Commissioning
-A small number of public-interest collaborations each year: data stories and visualisations, editorial writing, and licensing of existing photographs. There is no public rate card — every project is quoted individually after a brief. As of December 2026, enquiries start at ${AUTHOR.email}.
-
-## Frequently asked questions
-- **What does Mahesh Shantaram do?** Data science and documentary photography on Indian society and public systems.
-- **Can I commission a project?** Yes — email ${AUTHOR.email} with your subject, timeline and audience.
-- **How much does a commission cost?** Quoted per project; no public rate card.
-- **Are the photobooks available?** MATRIMANIA (Hatje Cantz, 2018) and A Portrait of Racism in India; email for availability.
-- **Can I license an image?** Write to ${AUTHOR.email} with the image URL and intended use. Images carry C2PA Content Credentials.
-
 ## Get in touch
 - Email: ${AUTHOR.email}
 - Phone / WhatsApp: ${AUTHOR.phoneDisplay} (${AUTHOR.whatsapp})
