@@ -48,6 +48,7 @@ const faqJsonLd = {
     <h2 class="projects-title">Frequently Asked Questions</h2>
   </header>
 
+  <!--email_off-->
   <div class="faq-list">
     {FAQS.map(({ q, a }) => (
       <details class="faq-item">
@@ -56,6 +57,7 @@ const faqJsonLd = {
       </details>
     ))}
   </div>
+  <!--email_on-->
 
   <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 </section>
