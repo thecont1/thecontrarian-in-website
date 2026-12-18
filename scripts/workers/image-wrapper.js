@@ -74,7 +74,15 @@ function escHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-async function proxyRawImage(path, env) {
+async function proxyRawImage(path, env, ctx) {
+  // Edge-cache the original bytes so repeat visitors skip the worker + R2
+  // round-trip. The bytes are identical for every request variant (raw=1,
+  // legacy w/q/f params, image vs fetch), so one cache entry serves them all.
+  const cache = caches.default;
+  const cacheKey = new Request(publicUrl(path));
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
   const object = await env.BUCKET.get(path);
   if (!object) {
     return new Response("Image not found.", {
@@ -85,12 +93,13 @@ async function proxyRawImage(path, env) {
   const headers = new Headers();
   headers.set("Content-Type", object.httpMetadata?.contentType || mimeForPath(path));
   headers.set("Cache-Control", "public, max-age=604800");
-  headers.set("Vary", "Sec-Fetch-Dest");
   headers.set("X-Robots-Tag", "noindex");
   headers.set("ETag", object.httpEtag || "");
   headers.set("Access-Control-Allow-Origin", "*");
   headers.set("Cross-Origin-Resource-Policy", "cross-origin");
-  return new Response(object.body, { status: 200, headers });
+  const response = new Response(object.body, { status: 200, headers });
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  return response;
 }
 
 function authorName(author) {
@@ -270,10 +279,10 @@ export default {
     const imageUrl = publicUrl(r2Key);
 
     // Non-original library assets remain direct R2 images.
-    if (!isOriginals) return proxyRawImage(r2Key, env);
+    if (!isOriginals) return proxyRawImage(r2Key, env, ctx);
 
     // Preserve explicit raw-image retrieval for OG crawlers and download links.
-    if (url.searchParams.get("raw") === "1") return proxyRawImage(r2Key, env);
+    if (url.searchParams.get("raw") === "1") return proxyRawImage(r2Key, env, ctx);
 
     const destination = (request.headers.get("Sec-Fetch-Dest") || "").toLowerCase();
     if (destination !== "document") {
@@ -284,7 +293,7 @@ export default {
       if (isAllowedReferer(request) || selfReferer || imageFetch || acceptsImage) {
         // Transformation params (w/q/f) are intentionally ignored: transforms
         // are disabled, so image fetches always serve the original bytes.
-        return proxyRawImage(r2Key, env);
+        return proxyRawImage(r2Key, env, ctx);
       }
     }
 

@@ -77,14 +77,19 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
     assert.equal(embedded.headers.get('content-type'), 'image/jpeg');
     assert.equal(embedded.headers.get('access-control-allow-origin'), '*');
     assert.equal(embedded.headers.get('cross-origin-resource-policy'), 'cross-origin');
+    // Image bytes no longer vary on Sec-Fetch-Dest, so one edge entry serves
+    // every request variant.
+    assert.equal(embedded.headers.get('vary'), null);
     assert.equal(await embedded.text(), 'raw-image-bytes');
+    await Promise.all(pending.splice(0));
 
+    // raw=1, legacy w/q/f params, and a plain image fetch all resolve to the
+    // same original bytes and must be served from the edge cache, not R2.
     const raw = await worker.fetch(request('https://library.thecontrarian.in/originals/photo.jpg?raw=1', { 'Sec-Fetch-Dest': 'document' }), env, ctx);
     assert.equal(raw.status, 200);
     assert.equal(raw.headers.get('content-type'), 'image/jpeg');
+    assert.equal(await raw.text(), 'raw-image-bytes');
 
-    // Transformation params are deliberately ignored — transforms are
-    // disabled, so a URL carrying w/q/f must serve the original bytes.
     const transformed = await worker.fetch(request('https://library.thecontrarian.in/originals/photo.jpg?w=640&q=75&f=webp', {
       'Sec-Fetch-Dest': 'image',
       Accept: 'image/webp',
@@ -100,6 +105,7 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
     assert.equal(verificationFetch.status, 200);
     assert.equal(verificationFetch.headers.get('content-type'), 'image/jpeg');
     assert.equal(await verificationFetch.text(), 'raw-image-bytes');
+    assert.equal(bucketCalls.length, 1);
 
     const page = await worker.fetch(request('https://library.thecontrarian.in/originals/unsafe.jpg', {
       'Sec-Fetch-Dest': 'document',
@@ -125,9 +131,10 @@ test('image wrapper preserves image routes and emits a safe hosted-viewer shell'
 
     const retired = await worker.fetch(request('https://library.thecontrarian.in/api/c2pa_mini?uri=x'), env, ctx);
     assert.equal(retired.status, 404);
-    // Four R2 hits: the plain image fetch, raw=1, the w/q/f-carrying URL
-    // (now served untransformed), and the accept-header image fetch.
-    assert.equal(bucketCalls.length, 4);
+    // One R2 hit: the first image fetch populates the edge cache; raw=1, the
+    // w/q/f-carrying URL, and the accept-header fetch all reuse it. The two
+    // document navigations (unsafe.jpg, crawler.jpg) take the OG-shell path.
+    assert.equal(bucketCalls.length, 1);
     assert.equal(fetchCalls.filter((url) => url.startsWith('https://c2pa.creds.im/v1/verify')).length, 2);
   } finally {
     globalThis.fetch = previousFetch;

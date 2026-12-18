@@ -260,37 +260,33 @@ export default function Carousel({ images }: { images: Image[] }) {
     return () => document.removeEventListener('click', onClickOutside);
   }, [showInfo]);
 
+  // Warm the next slide during idle so the 5s autoplay advance doesn't wait
+  // on a fresh multi-MB fetch. The browser HTTP cache (and the worker's edge
+  // cache) then serve the track's own <img> instantly when it scrolls in.
   useEffect(() => {
     if (images.length < 2) return;
+    const next = images[(index + 1) % images.length];
+    if (!next?.src) return;
     let cancelled = false;
 
-    const timer = window.setTimeout(() => {
+    const preload = () => {
       if (cancelled) return;
-      images.forEach((img, i) => {
-        if (i === 0 || !img?.src || i >= GREEDY_COUNT) return;
-        const url = cdnImageUrl(img.src);
-        const el = new Image();
-        el.decoding = "async";
-        const settle = () => {
-          if (cancelled) return;
-          setRevealed((prev) => {
-            if (i >= prev.length || prev[i]) return prev;
-            const next = [...prev];
-            next[i] = true;
-            return next;
-          });
-        };
-        el.onload = settle;
-        el.onerror = settle;
-        el.src = url;
-      });
-    }, 200);
+      const el = new Image();
+      el.decoding = "async";
+      el.src = cdnImageUrl(next.src);
+    };
+
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const handle = hasIdle
+      ? window.requestIdleCallback(preload, { timeout: 2000 })
+      : window.setTimeout(preload, 200);
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      if (hasIdle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
     };
-  }, [images]);
+  }, [images, index]);
 
   // Scroll to current slide
   useEffect(() => {
