@@ -34,7 +34,12 @@ export async function onRequest(context) {
     try {
       for (const mdPath of candidates) {
         const assetUrl = new URL(mdPath, url.origin);
-        const res = await env.ASSETS.fetch(new Request(assetUrl, { method: "GET" }));
+        let res;
+        try {
+          res = await env.ASSETS.fetch(new Request(assetUrl, { method: "GET" }));
+        } catch {
+          res = await fetch(assetUrl, { method: "GET" });
+        }
         const ctype = res.headers.get("content-type") || "";
         if (res.status === 200 && !ctype.includes("text/html")) {
           const headers = new Headers(res.headers);
@@ -42,6 +47,7 @@ export async function onRequest(context) {
           headers.set("vary", "Accept");
           headers.set("cache-control", "no-cache");
           headers.set("cdn-cache-control", "no-store");
+          headers.set("cloudflare-cdn-cache-control", "no-store");
           return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers });
         }
       }
@@ -53,6 +59,7 @@ export async function onRequest(context) {
   const response = await next();
   const headers = new Headers(response.headers);
   headers.set("cdn-cache-control", "no-store");
+  headers.set("cloudflare-cdn-cache-control", "no-store");
   headers.set("vary", "Accept");
   return new Response(request.method === "HEAD" ? null : response.body, {
     status: response.status,
