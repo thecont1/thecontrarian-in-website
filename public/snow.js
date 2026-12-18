@@ -2,24 +2,37 @@
   class PixelDust {
     constructor() {
       this.storageKey = "pixel_storm_enabled";
+      this.expiryKey = "pixel_storm_expires_at";
+      this.duration = 5 * 60 * 1000;
       this.enabled = true;
+      this.expiresAt = Date.now() + this.duration;
+      this.expiryTimeout = 0;
       this.raf = 0;
       this.lastFrameAt = 0;
       this.focused = document.hasFocus();
       this.navigating = false;
+      this.suspended = false;
       this.particles = [];
+      this.colors = [[225, 77, 52], [83, 157, 100], [58, 103, 184], [112, 169, 105]];
       this.windTime = Math.random() * 20;
       this.wind = 0;
       this.motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
       this.events = new AbortController();
       this.bodyObserver = new MutationObserver(() => this.applyState());
+      this.loadState();
+      this.saveState();
+      this.bindEvents();
+      this.init();
+    }
+
+    loadState() {
       try {
         this.enabled = sessionStorage.getItem(this.storageKey) !== "false";
+        const savedExpiry = Number(sessionStorage.getItem(this.expiryKey));
+        this.expiresAt = Number.isFinite(savedExpiry) && savedExpiry > 0 ? savedExpiry : Date.now() + this.duration;
       } catch (error) {
         console.warn("Pixel storm: could not read session preference", error);
       }
-      this.bindEvents();
-      this.init();
     }
 
     get mobile() {
@@ -52,6 +65,19 @@
           this.applyState();
         }, 150);
       }, options);
+      window.addEventListener("pagehide", () => {
+        this.suspended = true;
+        this.pause();
+        clearTimeout(this.expiryTimeout);
+        this.expiryTimeout = 0;
+      }, options);
+      window.addEventListener("pageshow", (event) => {
+        if (!event.persisted) return;
+        this.suspended = false;
+        this.loadState();
+        this.focused = document.hasFocus();
+        this.applyState();
+      }, options);
       document.addEventListener("visibilitychange", () => this.applyState(), options);
       window.addEventListener("blur", () => {
         this.focused = false;
@@ -74,7 +100,7 @@
     }
 
     canAnimate() {
-      return this.canvas?.isConnected && this.ctx && !this.navigating &&
+      return this.canvas?.isConnected && this.ctx && !this.navigating && !this.suspended &&
         this.focused && !document.hidden && !this.motionQuery.matches &&
         !document.body.matches(".text-only, .screen-mode, .screen-mode-exiting");
     }
@@ -86,8 +112,16 @@
     spawnParticle(randomY = false) {
       const sizes = this.mobile ? [4, 4, 6, 8] : [4, 4, 8, 12];
       const size = sizes[Math.floor(Math.random() * sizes.length)];
-      const colors = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [0, 255, 0]];
-      const color = colors[Math.floor(Math.random() * colors.length)];
+      const color = this.colors[Math.floor(Math.random() * this.colors.length)];
+      const sensorTile = Math.random() < 0.25;
+      const tileSize = sensorTile ? Math.max(2, Math.round(size * 0.6)) : size;
+      const step = size - tileSize;
+      const tiles = sensorTile ? [
+        { x: 0, y: 0, color: this.colors[0] },
+        { x: step, y: 0, color: this.colors[1] },
+        { x: 0, y: step, color: this.colors[3] },
+        { x: step, y: step, color: this.colors[2] },
+      ] : [{ x: 0, y: 0, color }];
       return {
         x: Math.random() * this.width,
         y: randomY ? Math.random() * this.height : -size,
@@ -95,8 +129,11 @@
         speed: 38 + Math.random() * 52,
         windFactor: 0.75 + size / 20,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.65 + Math.random() * 0.25,
+        opacity: 0.55 + Math.random() * 0.3,
         color,
+        sensorTile,
+        tileSize,
+        tiles,
       };
     }
 
@@ -124,6 +161,10 @@
     }
 
     draw(now) {
+      if (this.enabled && Date.now() >= this.expiresAt) {
+        this.applyState();
+        return;
+      }
       if (!this.enabled || !this.canAnimate()) return;
       const elapsed = this.lastFrameAt ? Math.min(now - this.lastFrameAt, 50) : 0;
       this.lastFrameAt = now;
@@ -143,9 +184,12 @@
         }
         if (particle.x > this.width + particle.size) particle.x = -particle.size;
         if (particle.x < -particle.size) particle.x = this.width + particle.size;
-        const [r, g, b] = particle.color;
-        this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${particle.opacity})`;
-        this.ctx.fillRect(Math.round(particle.x), Math.round(particle.y), particle.size, particle.size);
+        for (const tile of particle.tiles) {
+          const [r, g, b] = tile.color;
+          this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${particle.opacity})`;
+          this.ctx.fillRect(Math.round(particle.x) + tile.x, Math.round(particle.y) + tile.y,
+            particle.tileSize, particle.tileSize);
+        }
       }
       this.ctx.globalCompositeOperation = "source-over";
       this.scheduleDraw();
@@ -154,15 +198,37 @@
     toggle() {
       if (!this.canvas || this.motionQuery.matches) return;
       this.enabled = !this.enabled;
-      try {
-        sessionStorage.setItem(this.storageKey, String(this.enabled));
-      } catch (error) {
-        console.warn("Pixel storm: could not save session preference", error);
-      }
+      if (this.enabled) this.expiresAt = Date.now() + this.duration;
+      clearTimeout(this.expiryTimeout);
+      this.expiryTimeout = 0;
+      this.saveState();
       this.applyState();
     }
 
+    saveState() {
+      try {
+        sessionStorage.setItem(this.storageKey, String(this.enabled));
+        sessionStorage.setItem(this.expiryKey, String(this.expiresAt));
+      } catch (error) {
+        console.warn("Pixel storm: could not save session preference", error);
+      }
+    }
+
     applyState() {
+      if (this.suspended) return;
+      if (this.enabled && Date.now() >= this.expiresAt) {
+        this.enabled = false;
+        this.saveState();
+      }
+      if (this.enabled && !this.expiryTimeout) {
+        this.expiryTimeout = setTimeout(() => {
+          this.expiryTimeout = 0;
+          this.applyState();
+        }, this.expiresAt - Date.now());
+      } else if (!this.enabled) {
+        clearTimeout(this.expiryTimeout);
+        this.expiryTimeout = 0;
+      }
       const blocked = !this.canvas || !this.ctx || this.motionQuery.matches;
       if (this.toggleBtn) {
         this.toggleBtn.disabled = blocked;
@@ -190,6 +256,7 @@
     destroy() {
       this.pause();
       clearTimeout(this.resizeTimeout);
+      clearTimeout(this.expiryTimeout);
       this.events.abort();
       this.bodyObserver.disconnect();
       if (this.canvas) this.canvas.style.display = "none";
