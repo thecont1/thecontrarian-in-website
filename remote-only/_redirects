@@ -2,3 +2,10 @@
 # Only /library/originals/* goes to the C2PA viewer Worker.
 # /library/throwaways/* and /library/about/* remain static files.
 /library/originals/* https://library.thecontrarian.in/originals/:splat 301
+
+# Legacy WordPress-era URLs that no longer exist as standalone pages.
+# The Volvo anecdote now lives in the About section; the Manmohan project
+# is referenced from the photography index.
+/blog/2007/bangalore_loves_volvo.php /#about 301
+/photogallery/the-last-days-of-manmohan /photogallery/ 301
+/photogallery/the-last-days-of-manmohan/ /photogallery/ 301

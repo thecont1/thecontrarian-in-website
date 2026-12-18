@@ -4,12 +4,15 @@ import SiteFooter from "../components/SiteFooter.astro";
 import HomeHero from "../components/home/Hero.astro";
 import HomeProjects from "../components/home/Projects.astro";
 import HomeAbout from "../components/home/About.astro";
+import HomeCommissioning from "../components/home/Commissioning.astro";
+import HomeFAQ from "../components/home/FAQ.astro";
 import C2PAEmbed from "../components/ui/C2PAEmbed.astro";
 import { CAROUSEL_IMAGES } from "../data/carousel";
 import { cdnImageUrl } from "../utils/api";
 import { AUTHOR } from "../data/author";
 import { getImageCaption } from "../utils/exif";
 import { getImageMetadataServer } from "../utils/verify.server";
+import { homepageLastmod } from "../../scripts/lastmod.mjs";
 import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/header.css";
@@ -29,12 +32,20 @@ const ogImageAlt = getImageCaption(ogImageMeta) || AUTHOR.description;
 const ogImageWidth = ogImageMeta?.width;
 const ogImageHeight = ogImageMeta?.height;
 
+const lastUpdated = homepageLastmod() ?? new Date();
+const lastUpdatedDisplay = lastUpdated.toLocaleDateString("en-GB", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Mahesh Shantaram",
   url: AUTHOR.url,
   description,
+  dateModified: lastUpdated.toISOString(),
   author: {
     "@type": "Person",
     name: AUTHOR.name,
@@ -51,6 +62,7 @@ const personJsonLd = {
   name: AUTHOR.name,
   url: AUTHOR.url,
   email: AUTHOR.email,
+  telephone: AUTHOR.phone,
   jobTitle: AUTHOR.jobTitle,
   description: AUTHOR.description,
   image: ogImage,
@@ -58,6 +70,14 @@ const personJsonLd = {
     "@type": "PostalAddress",
     addressLocality: AUTHOR.location.city,
     addressCountry: AUTHOR.location.country,
+  },
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer enquiries",
+    email: AUTHOR.email,
+    telephone: AUTHOR.phone,
+    url: `${AUTHOR.url}/#contact`,
+    availableLanguage: ["English"],
   },
   sameAs: AUTHOR.sameAs,
 };
@@ -73,6 +93,7 @@ const personJsonLd = {
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-adsense-account" content="ca-pub-3564536130489009" />
     <link rel="canonical" href={canonicalURL.href} />
+    <link rel="alternate" type="text/markdown" href="/index.md" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 
     <meta property="og:title" content={title} />
@@ -114,14 +135,25 @@ const personJsonLd = {
       <HomeHero />
       <div class="scroll-runway"></div>
       <div class="scroll-buffer"></div>
+
+      <nav class="page-jumps" aria-label="On this page">
+        <a href="#projects">The Projects</a>
+        <a href="#about">About Me</a>
+        <a href="#commissioning">Commissioning</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Get in Touch</a>
+      </nav>
+
       <HomeProjects />
       <HomeAbout />
+      <HomeCommissioning />
+      <HomeFAQ />
 
       <section id="contact" class="contact-section">
         <header class="projects-header">
-          <h2 class="projects-title">Contact</h2>
+          <h2 class="projects-title">Get in Touch</h2>
         </header>
-        
+
         <div class="contact-grid">
           <div class="whatsapp-box">
             <h3>Start a Conversation over WhatsApp</h3>
@@ -140,10 +172,17 @@ const personJsonLd = {
           </div>
 
           <div class="contact-info">
-            <p class="contact-intro">Get in touch to say hello.</p>
-            <a href="mailto:ms@thecontrarian.in" class="email-link">ms@thecontrarian.in</a>
+            <p class="contact-intro">For commissions, licensing, prints or just to say hello:</p>
+            <p class="contact-lines">
+              Email: <a href={`mailto:${AUTHOR.email}`} class="email-link">{AUTHOR.email}</a><br>
+              Phone / WhatsApp: <a href="tel:+919980129770" class="email-link">{AUTHOR.phoneDisplay}</a>
+              (<a href={AUTHOR.whatsapp} target="_blank" rel="noopener noreferrer">chat on WhatsApp</a>)<br>
+              Based in Bangalore, India (IST, UTC+5:30)
+            </p>
           </div>
         </div>
+
+        <p class="last-updated">Last updated <time datetime={lastUpdated.toISOString()}>{lastUpdatedDisplay}</time></p>
       </section>
 
       <SiteFooter />
@@ -153,21 +192,6 @@ const personJsonLd = {
     <script is:inline src="/curtain-scroll-fallback.js" defer></script>
     <script is:inline src="/snow-loader.js" defer></script>
     <script is:inline src="/mobile-nav.js" defer></script>
-    <script>
-      const form = document.getElementById('wa-form');
-      const messageInput = document.getElementById('wa-message') as HTMLTextAreaElement;
-      const PHONE_NUMBER = '919980129770';
-
-      if (form && messageInput) {
-        form.addEventListener('submit', (event) => {
-          event.preventDefault();
-          const text = encodeURIComponent(messageInput.value);
-          if (!text) return;
-
-          const url = `https://wa.me/${PHONE_NUMBER}?text=${text}`;
-          window.open(url, '_blank');
-        });
-      }
-    </script>
+    <script is:inline src="/whatsapp-form.js" defer></script>
   </body>
 </html>

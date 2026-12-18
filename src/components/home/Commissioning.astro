@@ -1,0 +1,51 @@
+---
+import { AUTHOR } from "../../data/author";
+
+const ENGAGEMENTS = [
+  {
+    name: "Data story / visualisation",
+    scope: "Analysis, interactive visualisation and narrative built from public data or your dataset.",
+    pricing: "Quoted per project",
+  },
+  {
+    name: "Editorial writing",
+    scope: "Essays and long-form writing on society, technology and institutions.",
+    pricing: "Quoted per piece",
+  },
+  {
+    name: "Photograph licensing",
+    scope: "Use of existing images from Matrimania, The African Portraits and other series.",
+    pricing: "Quoted per use",
+  },
+];
+---
+
+<section id="commissioning" class="commissioning-section">
+  <header class="projects-header">
+    <h2 class="projects-title">Commissioning</h2>
+  </header>
+
+  <div class="commissioning-body">
+    <p>I take on a small number of commissions and public-interest collaborations each year.</p>
+
+    <h3>What can I commission?</h3>
+    <table class="commissioning-table">
+      <thead>
+        <tr><th scope="col">Engagement</th><th scope="col">What it covers</th><th scope="col">How it is priced</th></tr>
+      </thead>
+      <tbody>
+        {ENGAGEMENTS.map((row) => (
+          <tr><td>{row.name}</td><td>{row.scope}</td><td>{row.pricing}</td></tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h3>How much does it cost?</h3>
+    <p>
+      There is no public rate card. Every project is quoted individually after a short brief,
+      because scope ranges from a single visualisation to a multi-month story.
+      As of December 2026, all enquiries start with an email to
+      <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a> describing your subject, timeline and audience.
+    </p>
+  </div>
+</section>

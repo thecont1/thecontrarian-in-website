@@ -33,6 +33,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
       description={essay.data.metaDescription || essay.data.subtitle}
       image={essay.data.heroImage}
       datePublished={essay.data.date?.toISOString()}
+      dateModified={(essay.data.updated ?? essay.data.date)?.toISOString()}
       type="article"
       url={canonicalURL}
     />

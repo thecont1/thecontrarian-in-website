@@ -1,36 +1,39 @@
 ---
-import IconX from "./icons/IconX.astro";
-import IconLinkedIn from "./icons/IconLinkedIn.astro";
-import IconInstagram from "./icons/IconInstagram.astro";
-import IconWhatsApp from "./icons/IconWhatsApp.astro";
-import IconGravatar from "./icons/IconGravatar.astro";
-import IconGitHub from "./icons/IconGitHub.astro";
+import { AUTHOR } from "../data/author";
 ---
 
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-socials">
-      <a href="https://x.com/thecontrarian" target="_blank" aria-label="X (Twitter)">
-        <IconX width="24" height="24" />
+      <a href="https://x.com/thecontrarian" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg>
       </a>
-      <a href="https://www.linkedin.com/in/mahesh-shantaram" target="_blank" aria-label="LinkedIn">
-        <IconLinkedIn width="24" height="24" />
+      <a href="https://www.linkedin.com/in/mahesh-shantaram" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg>
       </a>
-      <a href="https://wa.me/919980129770" target="_blank" aria-label="WhatsApp">
-        <IconWhatsApp width="24" height="24" />
+      <a href={AUTHOR.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="/assets/icons.svg#whatsapp"></use></svg>
       </a>
-      <a href="https://www.instagram.com/thesquarerootofindia/" target="_blank" aria-label="Instagram">
-        <IconInstagram width="24" height="24" />
+      <a href="https://www.instagram.com/thesquarerootofindia/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="/assets/icons.svg#instagram"></use></svg>
       </a>
-      <a href="https://gravatar.com/thecont1" target="_blank" aria-label="Gravatar">
-        <IconGravatar width="24" height="24" />
+      <a href="https://gravatar.com/thecont1" target="_blank" rel="noopener noreferrer" aria-label="Gravatar">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="/assets/icons.svg#gravatar"></use></svg>
       </a>
-      <a href="https://github.com/thecont1" target="_blank" aria-label="GitHub">
-        <IconGitHub width="24" height="24" />
+      <a href="https://github.com/thecont1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg>
       </a>
     </div>
-    <p>
-      &copy; {new Date().getFullYear()} Mahesh Shantaram. All rights reserved.
-    </p>
+    <div class="footer-meta">
+      <p class="footer-contact">
+        Get in touch: <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>
+        · <a href="tel:+919980129770">{AUTHOR.phoneDisplay}</a>
+        · Bangalore, India
+      </p>
+      <p class="footer-legal">
+        <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+        · &copy; {new Date().getFullYear()} Mahesh Shantaram. All rights reserved.
+      </p>
+    </div>
   </div>
 </footer>

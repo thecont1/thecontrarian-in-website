@@ -24,6 +24,12 @@ const formattedDate = post.data.date?.toLocaleDateString("en-GB", {
   day: "numeric",
 });
 
+const formattedUpdated = post.data.updated?.toLocaleDateString("en-GB", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
 // Category/Theme labels
 const tags = [...(post.data.theme || []), ...(post.data.geography || [])];
 ---
@@ -66,19 +72,12 @@ const tags = [...(post.data.theme || []), ...(post.data.geography || [])];
   }
 </style>
 
-<script is:inline define:vars={{ backgroundColor }}>
-  (function() {
-    const bg = backgroundColor || '#ffffff';
-    // Set data-bg on html for CSS targeting
-    document.documentElement.setAttribute('data-bg', bg);
-    document.documentElement.style.setProperty('--page-bg', bg);
-    document.documentElement.style.setProperty('background-color', bg, 'important');
-    // Also set on body to be safe
-    document.body.setAttribute('data-bg', bg);
-    document.body.style.setProperty('--page-bg', bg);
-    document.body.style.setProperty('background-color', bg, 'important');
-  })();
-</script>
+<style is:global set:html={`
+  html, body { background-color: ${backgroundColor} !important; }
+  :root { --page-bg: ${backgroundColor}; }
+`} />
+
+<script is:inline src="/post-bg.js" defer></script>
 
 <article class="simple-post" data-bg={backgroundColor}>
   <header class="post-header">
@@ -94,6 +93,12 @@ const tags = [...(post.data.theme || []), ...(post.data.geography || [])];
           {formattedDate && <time datetime={post.data.date?.toISOString()}>{formattedDate}</time>}
           <span class="dot">·</span>
           <span class="author-name">{post.data.author}</span>
+          {formattedUpdated && (
+            <>
+              <span class="dot">·</span>
+              <span class="updated-line">Updated <time datetime={post.data.updated?.toISOString()}>{formattedUpdated}</time></span>
+            </>
+          )}
         </div>
     </div>
   </header>

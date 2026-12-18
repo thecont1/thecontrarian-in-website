@@ -1,0 +1,44 @@
+# Mahesh Shantaram | Visual Artist, Data Scientist
+
+> Mahesh Shantaram is a documentary photographer, visual artist, and data scientist based in Bangalore, India. His personal, long-form photo series study complex systems, societies, and institutions — Indian wedding culture (Matrimania), racism against African migrants in India (The African Portraits), and political culture. His current work uses data analysis and visualisation to make public systems legible: Namma Metro ridership, Bengaluru road traffic, and solar flares observed by ISRO's Aditya-L1. He takes on a small number of public-interest commissions; contact ms@thecontrarian.in or +91 99801 29770 (WhatsApp).
+
+## Key pages
+- [Home](https://thecontrarian.in/): Overview of projects, writing, data stories and tools.
+- [Documentary photography on social issues](https://thecontrarian.in/documentary-photography-social-issues): How his photo projects examine Indian society, with dates and exhibition history.
+- [About](https://thecontrarian.in/#about): Biography, exhibitions and resume.
+- [Commissioning](https://thecontrarian.in/#commissioning): What can be commissioned and how pricing works (quoted per project).
+- [FAQ](https://thecontrarian.in/#faq): Answers to common questions about commissions, books, licensing and contact.
+- [Get in touch](https://thecontrarian.in/#contact): Email, phone and WhatsApp.
+
+## Photography projects
+- [Matrimania (series)](https://thecontrarian.in/photogallery/matrimania-series): A fictional photo series through one night at an Indian wedding; class, aspiration and consumption.
+- [Matrimania (photobook)](https://thecontrarian.in/photogallery/matrimania-photobook): MATRIMANIA, published by Hatje Cantz in 2018.
+- [Bond & Bondage (essay)](https://thecontrarian.in/essay/matrimania-bond-and-bondage): A 2018 essay following four women's wedding days and the author's entry into and exit from wedding photography.
+- [The African Portraits](https://thecontrarian.in/photogallery/the-african-portraits): Portraits of African migrants in India confronting racism; exhibited across five cities, 2016–2017.
+- [A Portrait of Racism in India (book)](https://thecontrarian.in/photogallery/the-african-portraits-book): The photo-text book of The African Portraits.
+- [The _____ Burden of Being Seen and Heard](https://thecontrarian.in/longform/the-burden-of-being-seen-and-heard): Long-form account of how a photo project about racism in India became a public controversy.
+- [Kashmir](https://thecontrarian.in/photogallery/kashmir): Land of Pain and Pleasure.
+
+## Writing
+- [Ayodhya: Myth Under Construction](https://thecontrarian.in/essay/ayodhya): Witnessing the merger of temple and state in Ayodhya, January 2024.
+- [What's in a Name?](https://thecontrarian.in/post/writefathername): Requesting his mother's name instead of his father's on an Indian passport, January 2019.
+- [Suchitra Vijayan, Political Animal](https://thecontrarian.in/longform/suchitra-vijayan-political-animal): A long read on a public controversy, November 2020.
+
+## Data stories
+- [NammaMetro: The Conspiracy Theory](https://thecontrarian.in/datastory/bangalore-metro-conspiracy-theory): Did BMRCL stage a payments disruption to nudge users toward smart cards?
+- [NammaMetro: Phenomena Inspector](https://thecontrarian.in/datastory/bangalore-metro-phenomena-inspector): Bengaluru city through the lens of its metro's ridership.
+- [Traffic Monitor Lizard](https://thecontrarian.in/datastory/traffic-monitor-lizard): Monitoring and analysing road traffic flow on pre-determined routes.
+- [SoLExS Solar Flare Explorer](https://thecontrarian.in/datastory/aditya-L1-solar-explorer): Studying solar flares with data from ISRO's Aditya-L1.
+- [The R³S² Metric](https://thecontrarian.in/datastory/rolling-relative-route-scoring-system): Stress-testing the Rolling Relative Route Scoring System.
+
+## Open-source tools
+- [ekitty](https://thecontrarian.in/code/ekitty): Free, no-login equity portfolio visualiser — a five-column broker CSV becomes a field of floating cats (green for gains, red for losses). Live at https://ekitty.thecontrarian.in/.
+- [c2pa-viewer](https://thecontrarian.in/code/c2pa-viewer): Web app to verify C2PA Content Credentials and view EXIF/IPTC info embedded in an image.
+- [flatwrite](https://thecontrarian.in/code/flatwrite): Turns plain markdown into beautiful, shareable documents.
+- [india-votes-data](https://thecontrarian.in/code/india-votes-data): Clean, fresh data from Indian parliamentary and assembly election results published by the Election Commission of India.
+- [traffic-oracle](https://thecontrarian.in/code/traffic-oracle): Hyperlocal road traffic monitor — compare current speeds with historical patterns across major routes.
+- [koreo](https://thecontrarian.in/code/koreo): Open-source Viewer and Studio to choreograph section-based scrollytelling on a photograph. Live at https://koreo.thecontrarian.in/.
+
+## Legal
+- [Privacy](https://thecontrarian.in/privacy): What data this site collects.
+- [Terms](https://thecontrarian.in/terms): Terms of use and copyright.

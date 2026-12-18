@@ -6,7 +6,7 @@
  * Products section synced from the apps portfolio (content/code entries).
  */
 import { getCollection, getEntry } from "astro:content";
-import { FEATURED_SECTIONS, type FeaturedItem } from "../../data/featured";
+import { FEATURED_SECTIONS, PRODUCT_DISPLAY_OVERRIDES, type FeaturedItem } from "../../data/featured";
 
 // Helper to normalize public paths
 const normalizePublicPath = (p?: string) => (p ? p.replace(/^\/public\//, "/") : p);
@@ -104,7 +104,7 @@ const productItems: ProductItem[] = allCode
     entry,
     slug: entry.id,
     title: entry.data.title,
-    subtitle: entry.data.description || "",
+    subtitle: PRODUCT_DISPLAY_OVERRIDES[entry.id]?.subtitle || entry.data.description || "",
     heroImage: entry.data.heroImage,
     url: getContentUrl("code", entry.id),
     appUrl: entry.data.appUrl,
@@ -142,16 +142,38 @@ const isProduct = (item: any): item is ProductItem => item?.type === "product";
 function displayUrl(url: string) {
   return String(url).replace(/^https?:\/\//i, "").replace(/\/$/, "");
 }
+
+function cardDate(item: any): Date | null {
+  const d = isProduct(item)
+    ? item.entry?.data?.lastUpdated || item.entry?.data?.createdDate
+    : item.entry?.data?.date;
+  return d instanceof Date && !isNaN(d.getTime()) ? d : null;
+}
+
+function formatCardDate(d: Date) {
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
+function cardAlt(item: any) {
+  const desc = String(item.subtitle || "").split(/(?<=\.)\s/)[0].slice(0, 140);
+  return desc ? `${item.title} — ${desc}` : item.title;
+}
 ---
 
 <section id="projects" class="projects">
   <header class="projects-header">
     <h2 class="projects-title">The Projects</h2>
+    <p class="projects-overview">
+      Long-form documentary projects on Indian society — <a href="/photogallery/matrimania-series">Matrimania</a>
+      (weddings, class and consumption) and <a href="/photogallery/the-african-portraits">The African Portraits</a>
+      (racism in India) — alongside data stories on Bengaluru's metro, traffic and solar flares,
+      and a shelf of open-source tools.
+    </p>
   </header>
 
   {finalSections.map((section) => section.items.length > 0 && (
     <div class="projects-section">
-      <div class="projects-label">{section.title}</div>
+      <h2 class="projects-label">{section.title}</h2>
       <div class="projects-row">
         {section.items.map((item: any) => item && (
           <article class={`project-card ${isProduct(item) ? "product-card" : `${item.type}-card`}`}>
@@ -164,7 +186,7 @@ function displayUrl(url: string) {
                       return src ? (
                         <img
                           src={src}
-                          alt={item.title}
+                          alt={`${item.title} — app screenshot`}
                           loading="lazy"
                           decoding="async"
                         />
@@ -185,7 +207,7 @@ function displayUrl(url: string) {
                     aria-label={`${item.entry.data.repoOwner}/${item.entry.data.repoName} repository page`}
                   >
                     <svg class="product-repo-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-                      <path d="M8 .198a8 8 0 0 0-2.529 15.591c.4.074.547-.174.547-.385 0-.191-.008-.821-.011-1.489-2.226.484-2.695-.944-2.695-.944-.364-.925-.888-1.171-.888-1.171-.726-.497.055-.486.055-.486.803.056 1.226.824 1.226.824.714 1.223 1.872.869 2.328.665.072-.517.279-.87.508-1.07-1.777-.202-3.645-.888-3.645-3.954 0-.873.313-1.587.824-2.147-.083-.202-.357-1.015.077-2.117 0 0 .672-.215 2.201.82A7.672 7.672 0 0 1 8 4.066c.68.003 1.365.092 2.004.269 1.527-1.035 2.198-.82 2.198-.82.435 1.102.162 1.916.079 2.117.513.56.823 1.274.823 2.147 0 3.073-1.872 3.749-3.653 3.947.287.248.543.735.543 1.481 0 1.07-.009 1.932-.009 2.195 0 .213.144.462.55.384A8 8 0 0 0 8.001.196z"/>
+                      <use href="/assets/icons.svg#github"></use>
                     </svg>
                     <span>{item.entry.data.repoOwner}/{item.entry.data.repoName}</span>
                   </a>
@@ -197,13 +219,15 @@ function displayUrl(url: string) {
                       rel="noopener noreferrer"
                     >
                       <svg class="product-live-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-                        <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>
-                        <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/>
+                        <use href="/assets/icons.svg#external-link"></use>
                       </svg>
                       <span>{displayUrl(item.appUrl)}</span>
                     </a>
                   )}
                   <p>{item.subtitle}</p>
+                  {cardDate(item) && (
+                    <time class="card-date" datetime={cardDate(item)!.toISOString()}>Updated {formatCardDate(cardDate(item)!)}</time>
+                  )}
                 </div>
               </>
             ) : (
@@ -214,7 +238,7 @@ function displayUrl(url: string) {
                     return src ? (
                       <img
                         src={src}
-                        alt={item.title}
+                        alt={cardAlt(item)}
                         loading="lazy"
                         decoding="async"
                       />
@@ -229,6 +253,9 @@ function displayUrl(url: string) {
                 <div class="card-content">
                   <h3>{item.title}</h3>
                   <p>{item.subtitle}</p>
+                  {cardDate(item) && (
+                    <time class="card-date" datetime={cardDate(item)!.toISOString()}>{formatCardDate(cardDate(item)!)}</time>
+                  )}
                 </div>
               </a>
             )}

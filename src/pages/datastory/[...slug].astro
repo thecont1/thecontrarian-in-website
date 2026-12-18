@@ -82,6 +82,7 @@ if (story.data.format === "scrolly") {
       description={story.data.metaDescription || story.data.subtitle}
       image={story.data.heroImage}
       datePublished={story.data.date?.toISOString()}
+      dateModified={(story.data.updated ?? story.data.date)?.toISOString()}
       type="datastory"
       url={canonicalURL}
     />

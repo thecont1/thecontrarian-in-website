@@ -13,6 +13,7 @@
     "enrich": "node scripts/enrich-code.mjs",
     "prebuild": "node scripts/sync-products.mjs && node scripts/enrich-code.mjs && node scripts/build_scrolly.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/postbuild.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

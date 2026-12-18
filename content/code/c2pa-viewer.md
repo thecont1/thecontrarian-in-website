@@ -7,11 +7,11 @@ repoName: c2pa-viewer
 repoEmail: ms@thecontrarian.in
 author: Mahesh Shantaram
 createdDate: 2026-06-25
-lastUpdated: 2026-12-16
+lastUpdated: 2026-12-18
 repoUrl: "https://github.com/thecont1/c2pa-viewer"
 readmeUrl: "https://raw.githubusercontent.com/thecont1/c2pa-viewer/main/README.md"
 branch: main
-appUrl: "https://c2pa.creds.im/"
+appUrl: "https://c2pa.thecontrarian.in/"
 heroImage: /assets/products/c2pa-viewer.png
 tags:
   - "Python"
@@ -23,4 +23,5 @@ tags:
   - "exif-metadata"
   - "image-viewer"
 license: NOASSERTION
+order: 7
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Bond & Bondage"
-subtitle: "Journey through the intertwined narratives of four women's wedding days and the author's own journey into and out of wedding photography."
+subtitle: "Bond & Bondage is a 2018 essay by Mahesh Shantaram following four women — Kalindi, Sakshi, Meera and Avni — through their wedding days, tracing patriarchy, class and arranged marriage in India's wedding industry alongside the author's own entry into and exit from wedding photography."
 author: "Mahesh Shantaram"
 metaDescription: "A wedding photographer's tale of four women navigating patriarchy, class, and arranged marriage in India's wedding-industrial complex."
 status: published

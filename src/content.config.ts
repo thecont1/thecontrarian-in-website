@@ -28,6 +28,7 @@ const baseSchema = z.object({
   theme: z.array(themeEnum).max(6).optional().default([]),
   container: containerEnum.optional(),
   date: z.date().optional(),
+  updated: z.date().optional(),
   lightbox: z.object({
     gallery: z.boolean().optional().default(true),
   }).optional().default({ gallery: true }),

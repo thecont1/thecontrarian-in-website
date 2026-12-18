@@ -1,13 +1,13 @@
 ---
 status: published
 title: robby
-description: "A tiny explainable compiler for text-based visual compositions, producing obverse and reverse images plus a process manifest."
+description: A tiny explainable compiler for text-based visual compositions, producing obverse and reverse images plus a process manifest.
 repoOwner: thecont1
 repoName: robby
 repoEmail: ms@thecontrarian.in
-author: "Mahesh Shantaram"
+author: Mahesh Shantaram
 createdDate: 2026-08-17
-lastUpdated: 2026-10-24
+lastUpdated: 2026-12-16
 repoUrl: "https://github.com/thecont1/robby"
 readmeUrl: "https://raw.githubusercontent.com/thecont1/robby/main/README.md"
 branch: main

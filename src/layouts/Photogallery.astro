@@ -38,6 +38,12 @@ const formattedDate = post.data.date ? new Intl.DateTimeFormat('en-US', {
   day: 'numeric'
 }).format(post.data.date) : null;
 
+const formattedUpdated = post.data.updated ? new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+}).format(post.data.updated) : null;
+
 // Pre-fetch metadata for carousel images via hosted API
 const metadataCache = new Map<string, any>();
 async function getMetaForImage(imgSrc: string): Promise<any> {
@@ -59,6 +65,7 @@ async function getMetaForImage(imgSrc: string): Promise<any> {
         description={seoDescription}
         image={post.data.heroImage || images[0]?.src}
         datePublished={post.data.date?.toISOString()}
+        dateModified={(post.data.updated ?? post.data.date)?.toISOString()}
         type="gallery"
         url={Astro.url.href}
       />
@@ -106,6 +113,7 @@ async function getMetaForImage(imgSrc: string): Promise<any> {
         description={seoDescription}
         image={post.data.heroImage || images[0]?.src}
         datePublished={post.data.date?.toISOString()}
+        dateModified={(post.data.updated ?? post.data.date)?.toISOString()}
         type="gallery"
         url={Astro.url.href}
       />
@@ -130,6 +138,9 @@ async function getMetaForImage(imgSrc: string): Promise<any> {
         {formattedDate && (
           <div class="photogallery-date-line">
             <time datetime={post.data.date?.toISOString()}>{formattedDate}</time>
+            {formattedUpdated && (
+              <span class="updated-line"> · Updated <time datetime={post.data.updated?.toISOString()}>{formattedUpdated}</time></span>
+            )}
           </div>
         )}
       </header>

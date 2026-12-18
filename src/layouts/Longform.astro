@@ -47,6 +47,12 @@ const formattedDate = post.data.date?.toLocaleDateString("en-US", {
   month: "long",
   day: "numeric",
 });
+
+const formattedUpdated = post.data.updated?.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
 ---
 
 <article class="longform-post" style={`--page-bg: ${backgroundColor};`}>
@@ -68,6 +74,9 @@ const formattedDate = post.data.date?.toLocaleDateString("en-US", {
     {formattedDate && (
       <div class="post-date-line">
         <time datetime={post.data.date?.toISOString()}>{formattedDate}</time>
+        {formattedUpdated && (
+          <span class="updated-line"> · Updated <time datetime={post.data.updated?.toISOString()}>{formattedUpdated}</time></span>
+        )}
       </div>
     )}
 

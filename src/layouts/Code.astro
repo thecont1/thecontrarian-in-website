@@ -359,6 +359,7 @@ const codeJsonLd = {
   name: post.data.title,
   ...(post.data.description && { description: post.data.description }),
   ...(post.data.createdDate && { dateCreated: post.data.createdDate.toISOString() }),
+  ...(post.data.lastUpdated && { dateModified: post.data.lastUpdated.toISOString() }),
   ...(post.data.repoUrl && { codeRepository: post.data.repoUrl }),
   ...(post.data.license && { license: post.data.license }),
   ...(post.data.appUrl && { url: post.data.appUrl }),

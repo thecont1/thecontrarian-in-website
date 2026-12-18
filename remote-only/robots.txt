@@ -2,7 +2,6 @@
 # https://thecontrarian.in
 
 # --- Google crawlers (explicit, highest priority) ---
-# Googlebot: main web search crawler
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
@@ -15,30 +14,66 @@ Allow: /
 User-agent: AdsBot-Google
 Allow: /
 
-# --- AI/LLM crawlers to block ---
+# --- AI / LLM crawlers (allowed so answer engines can read and cite the site) ---
 User-agent: GPTBot
-Disallow: /
+Allow: /
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
 
 User-agent: Google-Extended
-Disallow: /
+Allow: /
+Disallow: /api/
 
 User-agent: ClaudeBot
-Disallow: /
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /api/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
 
 User-agent: CCBot
-Disallow: /
+Allow: /
+Disallow: /api/
 
 User-agent: Bytespider
-Disallow: /
+Allow: /
+Disallow: /api/
 
 User-agent: Amazonbot
-Disallow: /
+Allow: /
+Disallow: /api/
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
 
 User-agent: Applebot-Extended
-Disallow: /
+Allow: /
+Disallow: /api/
 
 User-agent: meta-externalagent
-Disallow: /
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /api/
 
 # --- All other crawlers ---
 User-agent: *
@@ -46,18 +81,6 @@ Allow: /
 Disallow: /api/
 Crawl-delay: 1
 
-# Sitemap location
-Sitemap: https://thecontrarian.in/sitemap-index.xml# robots.txt for thecontrarian.in
-# https://thecontrarian.in
-
-User-agent: *
-Allow: /
-
-# Block API endpoints
-Disallow: /api/
-
-# Sitemap location
+# Sitemap locations
 Sitemap: https://thecontrarian.in/sitemap-index.xml
-
-# Crawl-delay for polite crawling (optional)
-Crawl-delay: 1
+Sitemap: https://thecontrarian.in/sitemap.xml

@@ -1,0 +1,47 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { AUTHOR } from "../data/author";
+
+const title = "Terms";
+const description = "Terms of use and copyright for thecontrarian.in.";
+---
+
+<Layout title={title} description={description}>
+  <article class="legal-page">
+    <h1>Terms</h1>
+    <p class="legal-updated">Last updated 18 December 2026</p>
+
+    <h2>Copyright</h2>
+    <p>All photographs, essays and writing on this site are &copy; Mahesh Shantaram, all rights reserved. No image or text may be reproduced, distributed or used commercially without written permission. To license an image, email <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a> with the URL and intended use.</p>
+
+    <h2>Open-source code</h2>
+    <p>Software projects linked from this site live in their own GitHub repositories and are governed by the licenses stated there, not by these terms.</p>
+
+    <h2>Commissions</h2>
+    <p>Commissioning enquiries are handled individually. There is no public rate card; scope and price are agreed in writing before work begins. See <a href="/#commissioning">commissioning</a>.</p>
+
+    <h2>External links</h2>
+    <p>Links to third-party sites are provided for reference and do not imply endorsement. Their content and availability are outside this site's control.</p>
+
+    <h2>No warranty</h2>
+    <p>The site is provided as-is. Data stories and visualisations are personal, subjective interpretations of public data and are offered without warranty of accuracy or fitness for any purpose.</p>
+
+    <h2>Contact</h2>
+    <p><a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a> · Bangalore, India.</p>
+  </article>
+</Layout>
+
+<style is:global>
+  .legal-page {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: 3rem var(--section-pad-inline, 6vw);
+    font-family: "Inter", sans-serif;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .legal-page h1 { font-family: "Fraunces", serif; font-size: 2.4rem; margin: 0 0 0.5rem; }
+  .legal-page h2 { font-family: "Fraunces", serif; font-size: 1.4rem; margin: 2rem 0 0.5rem; }
+  .legal-page .legal-updated { color: var(--muted-2); font-size: 0.9rem; margin: 0 0 2rem; }
+  .legal-page a { color: var(--ink); }
+</style>

@@ -1,0 +1,48 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { AUTHOR } from "../data/author";
+
+const title = "Privacy";
+const description = "What data thecontrarian.in collects and how it is used.";
+---
+
+<Layout title={title} description={description}>
+  <article class="legal-page">
+    <h1>Privacy</h1>
+    <p class="legal-updated">Last updated 18 December 2026</p>
+
+    <p>This is a personal website. It does not offer accounts, sign-ups, or a newsletter, and it does not ask you for personal data to browse.</p>
+
+    <h2>What is collected</h2>
+    <ul>
+      <li><strong>Analytics.</strong> The site uses Cloudflare Web Analytics, which reports aggregate, cookieless visit statistics. It does not build individual profiles.</li>
+      <li><strong>Advertising.</strong> The site participates in Google AdSense. Google may set cookies to serve and measure ads; you can control this through your browser and Google's ad settings.</li>
+      <li><strong>Contact.</strong> If you email or message via WhatsApp, you choose what to send. That correspondence is used only to reply to you.</li>
+    </ul>
+
+    <h2>Images</h2>
+    <p>Photographs in the library carry C2PA Content Credentials recording their provenance. Verification is performed by a third-party service (c2pa.creds.im) when you open an image's credentials.</p>
+
+    <h2>Third parties</h2>
+    <p>Links to other sites (GitHub, social networks, press) are governed by their own privacy policies. The site loads fonts and the credentials viewer from third-party CDNs.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>.</p>
+  </article>
+</Layout>
+
+<style is:global>
+  .legal-page {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: 3rem var(--section-pad-inline, 6vw);
+    font-family: "Inter", sans-serif;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .legal-page h1 { font-family: "Fraunces", serif; font-size: 2.4rem; margin: 0 0 0.5rem; }
+  .legal-page h2 { font-family: "Fraunces", serif; font-size: 1.4rem; margin: 2rem 0 0.5rem; }
+  .legal-page .legal-updated { color: var(--muted-2); font-size: 0.9rem; margin: 0 0 2rem; }
+  .legal-page ul { padding-left: 1.25rem; }
+  .legal-page a { color: var(--ink); }
+</style>

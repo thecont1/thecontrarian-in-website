@@ -5,11 +5,22 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import scaffold from './scripts/scaffold-integration.ts';
 import stripNotebookHtml from './scripts/remark-strip-notebook-html.mjs';
+import { lastmodForPath } from './scripts/lastmod.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://thecontrarian.in',
-integrations: [react(), sitemap(), scaffold()],
+integrations: [
+  react(),
+  sitemap({
+    serialize(item) {
+      const lastmod = lastmodForPath(new URL(item.url).pathname);
+      if (lastmod) item.lastmod = lastmod.toISOString();
+      return item;
+    },
+  }),
+  scaffold(),
+],
   output: 'static',
   markdown: {
     processor: unified({
@@ -17,7 +28,7 @@ integrations: [react(), sitemap(), scaffold()],
     }),
   },
   build: {
-    inlineStylesheets: 'always'
+    inlineStylesheets: 'auto'
   },
   vite: {
     build: {

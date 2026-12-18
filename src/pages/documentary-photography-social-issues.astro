@@ -1,0 +1,119 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SchemaMarkup from "../components/seo/SchemaMarkup.astro";
+import { AUTHOR } from "../data/author";
+
+const title = "Documentary Photography on Social Issues in India";
+const description = "How Mahesh Shantaram's long-form documentary photography projects examine social issues in India — wedding culture, racism, and political theatre — with dates and exhibition history.";
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+
+const projects = [
+  {
+    id: "matrimania",
+    q: "What does Matrimania document?",
+    a: "Matrimania (2015) is a fictional photo series set through one night at an Indian wedding, using the wedding as a lens on class, aspiration, consumption and social power. The photobook MATRIMANIA was published by Hatje Cantz in 2018, and the essay Bond & Bondage (2018) follows four women's wedding days.",
+    links: [
+      { href: "/photogallery/matrimania-series", label: "Matrimania — the series" },
+      { href: "/photogallery/matrimania-photobook", label: "MATRIMANIA — the photobook (Hatje Cantz, 2018)" },
+      { href: "/essay/matrimania-bond-and-bondage", label: "Bond & Bondage — the essay" },
+    ],
+  },
+  {
+    id: "african-portraits",
+    q: "What does The African Portraits document?",
+    a: "The African Portraits (2017) is a portrait series confronting racism against African migrants living in India. It was exhibited across five cities from Bangalore (August 2016) to New Delhi (June 2017), covered by Foreign Policy in July 2017, and featured in the book Why Exhibit? (FW:Books, Amsterdam, 2018) — the only exhibition from India in that volume.",
+    links: [
+      { href: "/photogallery/the-african-portraits", label: "The African Portraits — the series" },
+      { href: "/photogallery/the-african-portraits-book", label: "A Portrait of Racism in India — the book" },
+      { href: "/longform/the-burden-of-being-seen-and-heard", label: "The _____ Burden of Being Seen and Heard — the long read" },
+    ],
+  },
+  {
+    id: "political-culture",
+    q: "What about politics and place?",
+    a: "Last Days of Manmohan documented political culture in the lead-up to India's 2014 general elections by deliberately misusing the visual language of news photojournalism to study politics as theatre. Ayodhya: Myth Under Construction (January 2024) witnesses the merger of temple and state, and Kashmir (2026) is a portrait of a contested valley.",
+    links: [
+      { href: "/essay/ayodhya", label: "Ayodhya: Myth Under Construction" },
+      { href: "/photogallery/kashmir", label: "Kashmir — Land of Pain and Pleasure" },
+    ],
+  },
+];
+
+const exhibitions = [
+  "Photoquai, Paris", "PhotoPhnomPenh", "Delhi Photo Festival",
+  "Addis Photo Festival", "Chobi Mela, Dhaka", "Angkor Photo Festival",
+];
+---
+
+<Layout title={title} description={description} type="article">
+  <Fragment slot="head">
+    <SchemaMarkup
+      title={title}
+      description={description}
+      dateModified={new Date().toISOString()}
+      type="article"
+      url={canonicalURL}
+    />
+  </Fragment>
+
+  <article class="editorial-post social-issues-page">
+    <header class="post-header">
+      <div class="post-kicker"><span class="collection-type">Overview</span></div>
+      <h1 class="post-title">{title}</h1>
+      <p class="post-subtitle">
+        Mahesh Shantaram is an Indian documentary photographer whose long-form projects examine social
+        issues — class and consumption in the wedding industry, racism against African migrants, and
+        political theatre — built over years of fieldwork rather than assignments.
+      </p>
+    </header>
+
+    <nav class="page-jumps" aria-label="On this page">
+      {projects.map((p) => <a href={`#${p.id}`}>{p.q.replace(/\?$/, "")}</a>)}
+      <a href="#exhibitions">Exhibitions</a>
+      <a href="/#contact">Get in touch</a>
+    </nav>
+
+    <div class="post-body">
+      {projects.map((p) => (
+        <section id={p.id}>
+          <h2>{p.q}</h2>
+          <p>{p.a}</p>
+          <ul>
+            {p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </section>
+      ))}
+
+      <section id="exhibitions">
+        <h2>Where has this work been shown?</h2>
+        <p>The photography projects were exhibited internationally at festivals including:</p>
+        <ul>
+          {exhibitions.map((e) => <li>{e}</li>)}
+        </ul>
+        <p>
+          For commissions, licensing or prints, see <a href="/#commissioning">commissioning</a> or
+          email <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>
+
+<style is:global>
+  .social-issues-page {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: 3rem var(--section-pad-inline, 6vw);
+    font-family: "Inter", sans-serif;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .social-issues-page .post-body section { margin-bottom: 2.5rem; }
+  .social-issues-page h2 {
+    font-family: "Fraunces", serif;
+    font-size: 1.6rem;
+    margin: 0 0 0.75rem;
+  }
+  .social-issues-page ul { padding-left: 1.25rem; }
+  .social-issues-page a { color: var(--ink); }
+</style>

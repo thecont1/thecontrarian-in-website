@@ -233,3 +233,7 @@ body.text-only .lightbox-main {
     display: block;
   }
 }
+
+.updated-line {
+  color: var(--muted-2);
+}
