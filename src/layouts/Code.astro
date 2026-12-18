@@ -386,6 +386,7 @@ const personJsonLd = {
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="google-adsense-account" content="ca-pub-3564536130489009" />
   <link rel="canonical" href={canonicalURL.href} />
+  <link rel="alternate" type="text/markdown" href={Astro.url.pathname.replace(/\/+$/, "") + ".md"} />
   <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
   <meta property="og:title" content={`${post.data.title} | Code Project | Mahesh Shantaram`} />
   <meta property="og:description" content={metaDescription} />

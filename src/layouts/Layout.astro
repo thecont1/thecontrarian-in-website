@@ -28,6 +28,8 @@ const { title, description, image, imageAlt, imageWidth, imageHeight, type = "we
 const siteName = "Mahesh Shantaram";
 const metaDescription = description || AUTHOR.description;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const hasMarkdownTwin = /^\/(post|essay|longform|photogallery|datastory|code)\/[^/]+\/?$/.test(Astro.url.pathname);
+const markdownHref = hasMarkdownTwin ? Astro.url.pathname.replace(/\/+$/, "") + ".md" : null;
 const ogImageRaw = image
   ? new URL(image, Astro.site)
   : new URL(AUTHOR.image, Astro.site);
@@ -73,6 +75,7 @@ const personJsonLd = {
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-adsense-account" content="ca-pub-3564536130489009" />
     <link rel="canonical" href={canonicalURL.href} />
+    {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <ClientRouter />
 
