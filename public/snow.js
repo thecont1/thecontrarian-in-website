@@ -8,6 +8,8 @@
       this.focused = document.hasFocus();
       this.navigating = false;
       this.particles = [];
+      this.windTime = Math.random() * 20;
+      this.wind = 0;
       this.motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
       this.events = new AbortController();
       this.bodyObserver = new MutationObserver(() => this.applyState());
@@ -78,7 +80,7 @@
     }
 
     getParticleCount() {
-      return Math.max(12, Math.min(90, Math.round(innerWidth * innerHeight / 20000)));
+      return Math.max(12, Math.min(360, Math.round(innerWidth * innerHeight / 10000)));
     }
 
     spawnParticle(randomY = false) {
@@ -91,6 +93,8 @@
         y: randomY ? Math.random() * this.height : -size,
         size,
         speed: 38 + Math.random() * 52,
+        windFactor: 0.75 + size / 20,
+        phase: Math.random() * Math.PI * 2,
         opacity: 0.65 + Math.random() * 0.25,
         color,
       };
@@ -123,13 +127,22 @@
       if (!this.enabled || !this.canAnimate()) return;
       const elapsed = this.lastFrameAt ? Math.min(now - this.lastFrameAt, 50) : 0;
       this.lastFrameAt = now;
+      const seconds = elapsed / 1000;
+      this.windTime += seconds;
+      const gust = Math.pow(Math.max(0, Math.sin(this.windTime * 0.7)), 4);
+      this.wind = 30 + Math.sin(this.windTime * 0.35) * 65 +
+        Math.sin(this.windTime * 0.93) * 30 + gust * 100;
       this.ctx.clearRect(0, 0, this.width, this.height);
       this.ctx.globalCompositeOperation = "lighter";
       for (const particle of this.particles) {
-        particle.y += particle.speed * elapsed / 1000;
+        const flutter = Math.sin(this.windTime * 1.2 + particle.phase) * 8;
+        particle.x += (this.wind * particle.windFactor + flutter) * seconds;
+        particle.y += (particle.speed + flutter) * seconds;
         if (particle.y > this.height + particle.size) {
           Object.assign(particle, this.spawnParticle());
         }
+        if (particle.x > this.width + particle.size) particle.x = -particle.size;
+        if (particle.x < -particle.size) particle.x = this.width + particle.size;
         const [r, g, b] = particle.color;
         this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${particle.opacity})`;
         this.ctx.fillRect(Math.round(particle.x), Math.round(particle.y), particle.size, particle.size);
